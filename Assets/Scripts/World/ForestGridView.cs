@@ -56,6 +56,7 @@ namespace MyFreshMushroom
         public event Action RestorationPresentationChanged;
 
         private ForestAreaState pendingArea;
+        private GroundRestorationEffect pendingGround;
         private ForestRestorationService restoration;
 
         private void Awake() => Initialize();
@@ -72,8 +73,9 @@ namespace MyFreshMushroom
         {
             if (restoration != null) restoration.Restored -= PresentRestoration;
             restoration = null;
-            if (pendingArea != null && forestCamera != null) forestCamera.FinishFocus();
-            pendingArea = null;
+            if (pendingArea == null) return;
+            FinishRestoration();
+            if (forestCamera != null) forestCamera.FinishFocus();
         }
 
         public void Initialize()
@@ -286,19 +288,38 @@ namespace MyFreshMushroom
         {
             var placement = FindPlacement(area.Definition);
             if (placement == null) return;
-            if (pendingArea != null) forestCamera.FinishFocus();
-            pendingArea = area;
-            if (forestCamera == null || !forestCamera.TryFocus(placement.appearanceRoot.position, FinishRestoration))
+            if (pendingArea != null)
+            {
                 FinishRestoration();
-            else
-                RestorationPresentationChanged?.Invoke();
+                if (forestCamera != null) forestCamera.FinishFocus();
+            }
+            pendingArea = area;
+            RestorationPresentationChanged?.Invoke();
+            if (forestCamera == null || !forestCamera.TryFocus(placement.appearanceRoot.position, PlayGroundRestoration))
+                PlayGroundRestoration();
+        }
+
+        private void PlayGroundRestoration()
+        {
+            if (pendingArea == null) return;
+            var placement = FindPlacement(pendingArea.Definition);
+            if (placement?.appearance != null && placement.appliedPrefab != GetAppearancePrefab(pendingArea, placement))
+            {
+                pendingGround = placement.appearance.GetComponentInChildren<GroundRestorationEffect>();
+                if (pendingGround != null && pendingGround.TryPlay(FinishRestoration)) return;
+            }
+            FinishRestoration();
         }
 
         private void FinishRestoration()
         {
             var area = pendingArea;
+            if (area == null) return;
             pendingArea = null;
-            if (area != null && isActiveAndEnabled) ApplyAppearance(area);
+            var groundEffect = pendingGround;
+            pendingGround = null;
+            if (groundEffect != null) groundEffect.FinishImmediately();
+            if (isActiveAndEnabled) ApplyAppearance(area);
             RestorationPresentationChanged?.Invoke();
         }
 
@@ -306,12 +327,7 @@ namespace MyFreshMushroom
         {
             var placement = FindPlacement(area.Definition);
             if (placement == null) return;
-            var prefab = placement.initialAppearancePrefab;
-            for (int i = 0; i < area.CompletedRestorationStages; i++)
-            {
-                var restored = area.Definition.RestorationStages[i]?.RestoredAppearancePrefab;
-                if (restored != null) prefab = restored;
-            }
+            var prefab = GetAppearancePrefab(area, placement);
             if (placement.appliedPrefab == prefab) return;
 
             if (placement.appearance != null)
@@ -321,6 +337,16 @@ namespace MyFreshMushroom
             }
             placement.appearance = prefab != null ? Instantiate(prefab, placement.appearanceRoot) : null;
             placement.appliedPrefab = prefab;
+        }
+
+        private static GameObject GetAppearancePrefab(ForestAreaState area, AreaPlacement placement)
+        {
+            for (int i = area.CompletedRestorationStages - 1; i >= 0; i--)
+            {
+                var restored = area.Definition.RestorationStages[i]?.RestoredAppearancePrefab;
+                if (restored != null) return restored;
+            }
+            return placement.initialAppearancePrefab;
         }
 
         private AreaPlacement FindPlacement(ForestAreaData definition)

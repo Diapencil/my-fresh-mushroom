@@ -1,0 +1,622 @@
+fileFormatVersion: 2
+guid: 5830b56d221d5704eabed51d7873cae1
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 7440981132975211316
+    second: wood_0
+  - first:
+      213: 702437253302840433
+    second: wood_1
+  - first:
+      213: 797441582534902653
+    second: wood_2
+  - first:
+      213: 3875477477091452742
+    second: wood_3
+  - first:
+      213: -963520183335125280
+    second: wood_4
+  - first:
+      213: 6584622035073048824
+    second: wood_5
+  - first:
+      213: 3707907779626945283
+    second: wood_6
+  - first:
+      213: -4775105912554834093
+    second: wood_7
+  - first:
+      213: -3452568815047796567
+    second: wood_8
+  - first:
+      213: -401134088923802936
+    second: wood_9
+  - first:
+      213: -5466660236000519826
+    second: wood_10
+  - first:
+      213: 1965428945439046568
+    second: wood_11
+  - first:
+      213: -3877661373632062614
+    second: wood_12
+  - first:
+      213: -1790659768063690878
+    second: wood_13
+  - first:
+      213: -384987876586962599
+    second: wood_14
+  - first:
+      213: 8386912431753553608
+    second: wood_15
+  - first:
+      213: -303402477891588025
+    second: wood_16
+  - first:
+      213: 2039631348193106430
+    second: wood_17
+  - first:
+      213: 8972754057075939319
+    second: wood_18
+  - first:
+      213: 4050515688947985240
+    second: wood_19
+  - first:
+      213: -3669456710820571888
+    second: wood_20
+  - first:
+      213: 7233360319571779672
+    second: wood_21
+  - first:
+      213: 368853770709546723
+    second: wood_22
+  - first:
+      213: 6608224029466778901
+    second: wood_23
+  - first:
+      213: 3926441112166658124
+    second: wood_24
+  - first:
+      213: 7680852886652929969
+    second: wood_25
+  - first:
+      213: -2357938300093356002
+    second: wood_26
+  - first:
+      213: -2947124820550259639
+    second: wood_27
+  - first:
+      213: -2834604651075364152
+    second: wood_28
+  - first:
+      213: 5922278123200492030
+    second: wood_29
+  - first:
+      213: -2841178051378772470
+    second: wood_30
+  - first:
+      213: -49581658886580062
+    second: wood_31
+  - first:
+      213: 5981922916924640111
+    second: wood_32
+  - first:
+      213: 8002921202632977695
+    second: wood_33
+  - first:
+      213: -8297691054874107555
+    second: wood_34
+  - first:
+      213: -2040547482696767902
+    second: wood_35
+  - first:
+      213: -539690536117820968
+    second: wood_36
+  - first:
+      213: -1952986274025869854
+    second: wood_37
+  - first:
+      213: 1083441641617259885
+    second: wood_38
+  - first:
+      213: 1876650168220015576
+    second: wood_39
+  - first:
+      213: 8329963759212137034
+    second: wood_40
+  - first:
+      213: -2249250677013024636
+    second: wood_41
+  - first:
+      213: 7457187485037348847
+    second: wood_42
+  - first:
+      213: 7490107383130113699
+    second: wood_43
+  - first:
+      213: 7287857668316747661
+    second: wood_44
+  - first:
+      213: 9057389924702539427
+    second: wood_45
+  - first:
+      213: 621119764411113845
+    second: wood_46
+  - first:
+      213: -3682943820564306630
+    second: wood_47
+  - first:
+      213: -3113786321601225770
+    second: wood_48
+  - first:
+      213: -3118248871449787586
+    second: wood_49
+  - first:
+      213: -3305762678013277032
+    second: wood_50
+  - first:
+      213: -6346214981760149196
+    second: wood_51
+  - first:
+      213: -1735226865427380788
+    second: wood_52
+  - first:
+      213: -2510678460748197108
+    second: wood_53
+  - first:
+      213: -1731177653648962618
+    second: wood_54
+  - first:
+      213: -378149992727183198
+    second: wood_55
+  - first:
+      213: -8991292155923549415
+    second: wood_56
+  - first:
+      213: -974192060130519915
+    second: wood_57
+  - first:
+      213: -1257878197017062071
+    second: wood_58
+  - first:
+      213: 6806441717614203211
+    second: wood_59
+  - first:
+      213: -7575253358938009513
+    second: wood_60
+  - first:
+      213: -5101933371428072630
+    second: wood_61
+  - first:
+      213: 8315043492946203544
+    second: wood_62
+  - first:
+      213: 3695459298450745305
+    second: wood_63
+  - first:
+      213: -5090208284274688173
+    second: wood_64
+  - first:
+      213: 5382607563011158254
+    second: wood_65
+  - first:
+      213: 8840393505414287039
+    second: wood_66
+  - first:
+      213: 3378875828614491853
+    second: wood_67
+  - first:
+      213: -1753124842614282915
+    second: wood_68
+  - first:
+      213: -6841443448900618630
+    second: wood_69
+  - first:
+      213: 5209126428567855780
+    second: wood_70
+  - first:
+      213: -1428141436158776582
+    second: wood_71
+  - first:
+      213: 4618522554695391943
+    second: wood_72
+  - first:
+      213: 5886250645791527783
+    second: wood_73
+  - first:
+      213: -5732566971516809261
+    second: wood_74
+  - first:
+      213: -5254528560857765100
+    second: wood_75
+  - first:
+      213: 4765354504604753688
+    second: wood_76
+  - first:
+      213: -8741238535055120033
+    second: wood_77
+  - first:
+      213: 5774465888798296852
+    second: wood_78
+  - first:
+      213: -1615214307588872469
+    second: wood_79
+  - first:
+      213: 7800186004894078306
+    second: wood_80
+  - first:
+      213: -2125636589158532110
+    second: wood_81
+  - first:
+      213: 8226910049729434212
+    second: wood_82
+  - first:
+      213: 4330480247197402964
+    second: wood_83
+  - first:
+      213: -5374443547159387056
+    second: wood_84
+  - first:
+      213: -311752601468560720
+    second: wood_85
+  - first:
+      213: -5076282184309612214
+    second: wood_86
+  - first:
+      213: 8692956413293800597
+    second: wood_87
+  - first:
+      213: -727012491074055905
+    second: wood_88
+  - first:
+      213: 8358909504234330689
+    second: wood_89
+  - first:
+      213: -7500723043418249872
+    second: wood_90
+  - first:
+      213: 2033253143554784964
+    second: wood_91
+  - first:
+      213: -306961557512342023
+    second: wood_92
+  - first:
+      213: -4326520207542637257
+    second: wood_93
+  - first:
+      213: -548633134068106363
+    second: wood_94
+  - first:
+      213: 8858019081953824852
+    second: wood_95
+  - first:
+      213: -1341777550185938476
+    second: wood_96
+  - first:
+      213: 4701923592359067154
+    second: wood_97
+  - first:
+      213: 5242954406542291740
+    second: wood_98
+  - first:
+      213: -1011946317388694953
+    second: wood_99
+  - first:
+      213: -31550491414911340
+    second: wood_100
+  - first:
+      213: 4493108713578004981
+    second: wood_101
+  - first:
+      213: -1404595442299509009
+    second: wood_102
+  - first:
+      213: 10750795959321302
+    second: wood_103
+  - first:
+      213: -8705307451645375240
+    second: wood_104
+  - first:
+      213: 6187257428907632026
+    second: wood_105
+  - first:
+      213: 4886614256547515984
+    second: wood_106
+  - first:
+      213: -6266997666505044190
+    second: wood_107
+  - first:
+      213: 3490817546096762844
+    second: wood_108
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: wood_0
+      rect:
+        serializedVersion: 2
+        x: 168
+        y: 662
+        width: 691
+        height: 323
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4330f5b9aeca34760800000000000000
+      internalID: 7440981132975211316
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wood_2
+      rect:
+        serializedVersion: 2
+        x: 989
+        y: 675
+        width: 394
+        height: 297
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d734e10f4e4111b00800000000000000
+      internalID: 797441582534902653
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wood_3
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 465
+        width: 352
+        height: 167
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 64720157b3678c530800000000000000
+      internalID: 3875477477091452742
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wood_4
+      rect:
+        serializedVersion: 2
+        x: 627
+        y: 478
+        width: 391
+        height: 132
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0eef36a8f73e0a2f0800000000000000
+      internalID: -963520183335125280
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wood_5
+      rect:
+        serializedVersion: 2
+        x: 1178
+        y: 488
+        width: 219
+        height: 122
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f02db4aad6416b50800000000000000
+      internalID: 6584622035073048824
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wood_6
+      rect:
+        serializedVersion: 2
+        x: 247
+        y: 30
+        width: 437
+        height: 405
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 30b4290fa72257330800000000000000
+      internalID: 3707907779626945283
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: wood_8
+      rect:
+        serializedVersion: 2
+        x: 866
+        y: 23
+        width: 395
+        height: 417
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9a81c7884f20610d0800000000000000
+      internalID: -3452568815047796567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 89ff9f9c7d3e89a42bf74c12b9e9a085
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":3.0},"gridSpriteSize":{"x":512.0,"y":341.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      wood_0: 7440981132975211316
+      wood_1: 702437253302840433
+      wood_2: 797441582534902653
+      wood_3: 3875477477091452742
+      wood_4: -963520183335125280
+      wood_5: 6584622035073048824
+      wood_6: 3707907779626945283
+      wood_7: -4775105912554834093
+      wood_8: -3452568815047796567
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

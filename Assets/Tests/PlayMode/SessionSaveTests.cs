@@ -328,6 +328,29 @@ namespace MyFreshMushroom.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReloadShowsRestoredGroundWithoutReplayingAnimation()
+        {
+            GameManager.TutorialEnabledOverride = false;
+            yield return Reload();
+            var area = Session.ForestAreas["stump-forest"];
+            Assert.That(Session.Restoration.TryGetCosts(area, 0, out var costs), Is.True);
+            foreach (var cost in costs)
+                Assert.That(Session.Inventory.TryAdd(cost.Key, ResourceKind.Mushroom, cost.Value), Is.True);
+            Assert.That(Session.Restoration.TryRestore(area, 0), Is.True);
+            Assert.That(Forest.IsPresentingRestoration, Is.True);
+            Assert.That(Session.Saves.Flush(), Is.True);
+            yield return Reload();
+
+            Assert.That(Session.ForestAreas[area.Definition.Id].CompletedRestorationStages, Is.EqualTo(1));
+            Assert.That(Forest.IsPresentingRestoration, Is.False);
+            var areaRoot = Forest.transform.Find("Ground/" + area.Definition.DisplayName);
+            Assert.That(areaRoot.GetComponentInChildren<GroundRestorationEffect>(true), Is.Null);
+            var restoredGround = areaRoot.GetComponentsInChildren<SpriteRenderer>(true)
+                .Single(renderer => renderer.gameObject.name == "Green Forest Floor");
+            Assert.That(restoredGround.enabled, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator TitleStartsANewGameWithoutAnExistingSave()
         {
             Assert.That(SceneUtility.GetScenePathByBuildIndex(0), Is.EqualTo("Assets/Scenes/TitleScene.unity"));

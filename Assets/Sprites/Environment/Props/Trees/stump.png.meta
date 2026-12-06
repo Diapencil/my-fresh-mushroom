@@ -1,0 +1,467 @@
+fileFormatVersion: 2
+guid: 600501956ccf59e4797816007a1c0db0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 4705881847378730582
+    second: stump_0
+  - first:
+      213: -2639766939665922046
+    second: stump_1
+  - first:
+      213: 5036914302329050889
+    second: stump_2
+  - first:
+      213: -8922864190246912912
+    second: stump_3
+  - first:
+      213: 5336680381522201064
+    second: stump_4
+  - first:
+      213: 536609928095327016
+    second: stump_5
+  - first:
+      213: -528086219506944469
+    second: stump_6
+  - first:
+      213: -6837866568472592659
+    second: stump_7
+  - first:
+      213: 717468878162718767
+    second: stump_8
+  - first:
+      213: 5116323044382883075
+    second: stump_9
+  - first:
+      213: 8159634639035368633
+    second: stump_10
+  - first:
+      213: -5209642980289801826
+    second: stump_11
+  - first:
+      213: 8391498241569680547
+    second: stump_12
+  - first:
+      213: -5475474108187308357
+    second: stump_13
+  - first:
+      213: 9060584129977222548
+    second: stump_14
+  - first:
+      213: 6470197264130175450
+    second: stump_15
+  - first:
+      213: -5421134402516640109
+    second: stump_16
+  - first:
+      213: 8459803869204439427
+    second: stump_17
+  - first:
+      213: -3103256920722961152
+    second: stump_18
+  - first:
+      213: 5950855075941513122
+    second: stump_19
+  - first:
+      213: -2075244459218820310
+    second: stump_20
+  - first:
+      213: -5696538064535827709
+    second: stump_21
+  - first:
+      213: 214850661579866947
+    second: stump_22
+  - first:
+      213: 5054116018817500259
+    second: stump_23
+  - first:
+      213: -9102343552981793842
+    second: stump_24
+  - first:
+      213: 7344208629588527671
+    second: stump_25
+  - first:
+      213: 3099756844028828488
+    second: stump_26
+  - first:
+      213: 1798393008221522859
+    second: stump_27
+  - first:
+      213: 5804750208421624484
+    second: stump_28
+  - first:
+      213: 8104425756657510453
+    second: stump_29
+  - first:
+      213: 9144049289169829163
+    second: stump_30
+  - first:
+      213: 8418536895943292390
+    second: stump_31
+  - first:
+      213: -2156737483742044006
+    second: stump_32
+  - first:
+      213: 4542587110273569681
+    second: stump_33
+  - first:
+      213: -8726783895255291019
+    second: stump_34
+  - first:
+      213: 3730962735809011232
+    second: stump_35
+  - first:
+      213: -2573881883388715782
+    second: stump_36
+  - first:
+      213: -4059898374922900338
+    second: stump_37
+  - first:
+      213: -3325849476021920710
+    second: stump_38
+  - first:
+      213: -1873621583922973177
+    second: stump_39
+  - first:
+      213: 4948458843317287292
+    second: stump_40
+  - first:
+      213: 5842249306802940379
+    second: stump_41
+  - first:
+      213: 2678843675208468414
+    second: stump_42
+  - first:
+      213: 6218667983323168465
+    second: stump_43
+  - first:
+      213: -8549579155529174476
+    second: stump_44
+  - first:
+      213: -8575753382606067774
+    second: stump_45
+  - first:
+      213: 6518983035324384068
+    second: stump_46
+  - first:
+      213: -8902081206209776272
+    second: stump_47
+  - first:
+      213: -3646629259957575011
+    second: stump_48
+  - first:
+      213: 626763188609850862
+    second: stump_49
+  - first:
+      213: 754409739613953824
+    second: stump_50
+  - first:
+      213: 3284991057181017940
+    second: stump_51
+  - first:
+      213: 5772405726616459249
+    second: stump_52
+  - first:
+      213: -5127660009136830394
+    second: stump_53
+  - first:
+      213: -4144189583093856220
+    second: stump_54
+  - first:
+      213: 1187387873974256205
+    second: stump_55
+  - first:
+      213: -4357763865977123292
+    second: stump_56
+  - first:
+      213: 34666706871518239
+    second: stump_57
+  - first:
+      213: -7645174523632261000
+    second: stump_58
+  - first:
+      213: 3512490563471323557
+    second: stump_59
+  - first:
+      213: 5440349253963875831
+    second: stump_60
+  - first:
+      213: 1818751449645897789
+    second: stump_61
+  - first:
+      213: -3195637852364024282
+    second: stump_62
+  - first:
+      213: -3070252781799598286
+    second: stump_63
+  - first:
+      213: 1436773201774685610
+    second: stump_64
+  - first:
+      213: 4610834877088535023
+    second: stump_65
+  - first:
+      213: 8624952504734211987
+    second: stump_66
+  - first:
+      213: -1628082153259694750
+    second: stump_67
+  - first:
+      213: -794799885702568971
+    second: stump_68
+  - first:
+      213: 5308735483568192951
+    second: stump_69
+  - first:
+      213: 6145413833359830879
+    second: stump_70
+  - first:
+      213: 2049169816934338881
+    second: stump_71
+  - first:
+      213: 4294412034574125986
+    second: stump_72
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: stump_0
+      rect:
+        serializedVersion: 2
+        x: 36
+        y: 512
+        width: 576
+        height: 424
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 65ed7fb7b96ae4140800000000000000
+      internalID: 4705881847378730582
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_1
+      rect:
+        serializedVersion: 2
+        x: 661
+        y: 554
+        width: 393
+        height: 353
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 3a8e3891537180a409d0059716a8be74
+      internalID: -1505848461
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_2
+      rect:
+        serializedVersion: 2
+        x: 1127
+        y: 578
+        width: 355
+        height: 212
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 4a79e554751379d43b984c7ce06d7cce
+      internalID: 809764362
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_3
+      rect:
+        serializedVersion: 2
+        x: 91
+        y: 68
+        width: 441
+        height: 386
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 567bf958c0baa234fb951e7fa980c7e2
+      internalID: -1248038172
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: stump_4
+      rect:
+        serializedVersion: 2
+        x: 681
+        y: 106
+        width: 265
+        height: 219
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: ee3fe62461704e940a750d76766c63d7
+      internalID: -1781958073
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 923e854e7d533c4479aecf9a89679b6c
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":3.0,"y":2.0},"gridSpriteSize":{"x":512.0,"y":512.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.5,"y":0.5},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":0,"pivotUnitMode":0,"slicingType":2,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      stump_0: 4705881847378730582
+      stump_1: -1505848461
+      stump_2: 809764362
+      stump_3: -1248038172
+      stump_4: -1781958073
+      stump_5: -1494839476
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

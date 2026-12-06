@@ -1,0 +1,780 @@
+fileFormatVersion: 2
+guid: df759c2ed21ab0b48b6e622814c7e9af
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 605671160614014333
+    second: restored-grass-and-stones_0
+  - first:
+      213: 922133777121447677
+    second: restored-grass-and-stones_1
+  - first:
+      213: 505067501031325858
+    second: restored-grass-and-stones_2
+  - first:
+      213: 113081046983001745
+    second: restored-grass-and-stones_3
+  - first:
+      213: -1227155445418155199
+    second: restored-grass-and-stones_4
+  - first:
+      213: 2698793991330832358
+    second: restored-grass-and-stones_5
+  - first:
+      213: 7476016523301376442
+    second: restored-grass-and-stones_6
+  - first:
+      213: -85361910308787061
+    second: restored-grass-and-stones_7
+  - first:
+      213: 6226949478126147181
+    second: restored-grass-and-stones_8
+  - first:
+      213: 504095672026238021
+    second: restored-grass-and-stones_9
+  - first:
+      213: 7964426081932220794
+    second: restored-grass-and-stones_10
+  - first:
+      213: 6461388660525565592
+    second: restored-grass-and-stones_11
+  - first:
+      213: -8682850490875008841
+    second: restored-grass-and-stones_12
+  - first:
+      213: 5374653690870224103
+    second: restored-grass-and-stones_13
+  - first:
+      213: 6926109050789214521
+    second: restored-grass-and-stones_14
+  - first:
+      213: 2872065045200098385
+    second: restored-grass-and-stones_15
+  - first:
+      213: 5676827897077288142
+    second: restored-grass-and-stones_16
+  - first:
+      213: 8521755542657530514
+    second: restored-grass-and-stones_17
+  - first:
+      213: -1495334529082972633
+    second: restored-grass-and-stones_18
+  - first:
+      213: -619564044371212840
+    second: restored-grass-and-stones_19
+  - first:
+      213: 5117387653366917307
+    second: restored-grass-and-stones_20
+  - first:
+      213: -8549532409408080564
+    second: restored-grass-and-stones_21
+  - first:
+      213: -2863251754032152995
+    second: restored-grass-and-stones_22
+  - first:
+      213: -2462369224119377765
+    second: restored-grass-and-stones_23
+  - first:
+      213: 799740462345427333
+    second: restored-grass-and-stones_24
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: restored-grass-and-stones_0
+      rect:
+        serializedVersion: 2
+        x: 549
+        y: 780
+        width: 106
+        height: 46
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d7dc81b26b6c76800800000000000000
+      internalID: 605671160614014333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_1
+      rect:
+        serializedVersion: 2
+        x: 857
+        y: 812
+        width: 115
+        height: 70
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dfe86bcd8c31ccc00800000000000000
+      internalID: 922133777121447677
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_2
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 700
+        width: 122
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2a0019a573c520700800000000000000
+      internalID: 505067501031325858
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_3
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 769
+        width: 86
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1964044fc9eb19100800000000000000
+      internalID: 113081046983001745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_4
+      rect:
+        serializedVersion: 2
+        x: 935
+        y: 682
+        width: 82
+        height: 52
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1432aa7cf9448fee0800000000000000
+      internalID: -1227155445418155199
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_5
+      rect:
+        serializedVersion: 2
+        x: 1044
+        y: 727
+        width: 84
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6ef9b3716da047520800000000000000
+      internalID: 2698793991330832358
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_6
+      rect:
+        serializedVersion: 2
+        x: 255
+        y: 672
+        width: 79
+        height: 33
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab154561b6520c760800000000000000
+      internalID: 7476016523301376442
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_7
+      rect:
+        serializedVersion: 2
+        x: 999
+        y: 663
+        width: 33
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8c22ba7bcbb0def0800000000000000
+      internalID: -85361910308787061
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_8
+      rect:
+        serializedVersion: 2
+        x: 1029
+        y: 678
+        width: 41
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d66530efe819a6650800000000000000
+      internalID: 6226949478126147181
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_9
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 640
+        width: 29
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54c8fe7c758eef600800000000000000
+      internalID: 504095672026238021
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_10
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 602
+        width: 60
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a791d6df253578e60800000000000000
+      internalID: 7964426081932220794
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_11
+      rect:
+        serializedVersion: 2
+        x: 377
+        y: 594
+        width: 31
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8960d5ab0c67ba950800000000000000
+      internalID: 6461388660525565592
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_12
+      rect:
+        serializedVersion: 2
+        x: 1188
+        y: 534
+        width: 188
+        height: 99
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b8a1957b71508780800000000000000
+      internalID: -8682850490875008841
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_13
+      rect:
+        serializedVersion: 2
+        x: 116
+        y: 425
+        width: 77
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e4df034e0b969a40800000000000000
+      internalID: 5374653690870224103
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_14
+      rect:
+        serializedVersion: 2
+        x: 198
+        y: 397
+        width: 113
+        height: 80
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 939b8ef4c7b7e1060800000000000000
+      internalID: 6926109050789214521
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_15
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 392
+        width: 63
+        height: 40
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 154d7f611ff9bd720800000000000000
+      internalID: 2872065045200098385
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_16
+      rect:
+        serializedVersion: 2
+        x: 1317
+        y: 426
+        width: 85
+        height: 37
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eccc15035e428ce40800000000000000
+      internalID: 5676827897077288142
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_17
+      rect:
+        serializedVersion: 2
+        x: 357
+        y: 377
+        width: 35
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 29a71de048b534670800000000000000
+      internalID: 8521755542657530514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_18
+      rect:
+        serializedVersion: 2
+        x: 1145
+        y: 319
+        width: 108
+        height: 75
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72622ad1b218f3be0800000000000000
+      internalID: -1495334529082972633
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_19
+      rect:
+        serializedVersion: 2
+        x: 316
+        y: 249
+        width: 107
+        height: 72
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8d546a3c8cdd667f0800000000000000
+      internalID: -619564044371212840
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_20
+      rect:
+        serializedVersion: 2
+        x: 1061
+        y: 278
+        width: 64
+        height: 39
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb8a7e825fc940740800000000000000
+      internalID: 5117387653366917307
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_21
+      rect:
+        serializedVersion: 2
+        x: 1124
+        y: 271
+        width: 35
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c45ba8d2295f95980800000000000000
+      internalID: -8549532409408080564
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_22
+      rect:
+        serializedVersion: 2
+        x: 605
+        y: 170
+        width: 51
+        height: 32
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d5e366a23bfa348d0800000000000000
+      internalID: -2863251754032152995
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_23
+      rect:
+        serializedVersion: 2
+        x: 874
+        y: 188
+        width: 89
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b90a282ac38e3ddd0800000000000000
+      internalID: -2462369224119377765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: restored-grass-and-stones_24
+      rect:
+        serializedVersion: 2
+        x: 578
+        y: 161
+        width: 31
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5891b9a96bf391b00800000000000000
+      internalID: 799740462345427333
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      restored-grass-and-stones_0: 605671160614014333
+      restored-grass-and-stones_1: 922133777121447677
+      restored-grass-and-stones_10: 7964426081932220794
+      restored-grass-and-stones_11: 6461388660525565592
+      restored-grass-and-stones_12: -8682850490875008841
+      restored-grass-and-stones_13: 5374653690870224103
+      restored-grass-and-stones_14: 6926109050789214521
+      restored-grass-and-stones_15: 2872065045200098385
+      restored-grass-and-stones_16: 5676827897077288142
+      restored-grass-and-stones_17: 8521755542657530514
+      restored-grass-and-stones_18: -1495334529082972633
+      restored-grass-and-stones_19: -619564044371212840
+      restored-grass-and-stones_2: 505067501031325858
+      restored-grass-and-stones_20: 5117387653366917307
+      restored-grass-and-stones_21: -8549532409408080564
+      restored-grass-and-stones_22: -2863251754032152995
+      restored-grass-and-stones_23: -2462369224119377765
+      restored-grass-and-stones_24: 799740462345427333
+      restored-grass-and-stones_3: 113081046983001745
+      restored-grass-and-stones_4: -1227155445418155199
+      restored-grass-and-stones_5: 2698793991330832358
+      restored-grass-and-stones_6: 7476016523301376442
+      restored-grass-and-stones_7: -85361910308787061
+      restored-grass-and-stones_8: 6226949478126147181
+      restored-grass-and-stones_9: 504095672026238021
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

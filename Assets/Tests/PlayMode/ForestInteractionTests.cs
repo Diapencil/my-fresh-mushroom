@@ -85,9 +85,32 @@ namespace MyFreshMushroom.Tests
             Assert.That(session.Restoration.TryGetCosts(area, 0, out var costs), Is.True);
             foreach (var cost in costs)
                 session.Inventory.TryAdd(cost.Key, ResourceKind.Mushroom, cost.Value);
+
+            var ground = areaRoot.GetComponentInChildren<GroundRestorationEffect>().GetComponent<SpriteRenderer>();
+            var properties = new MaterialPropertyBlock();
+            int progressId = Shader.PropertyToID("_RestorationProgress");
+            ground.GetPropertyBlock(properties);
+            Assert.That(properties.GetFloat(progressId), Is.Zero);
+            bool oldGroundDisabled = false;
+            forest.RestorationPresentationChanged += () =>
+            {
+                if (!forest.IsPresentingRestoration && ground != null)
+                    oldGroundDisabled = !ground.enabled;
+            };
             Assert.That(session.Restoration.TryRestore(area, 0), Is.True);
-            float deadline = Time.realtimeSinceStartup + 3f;
+            Assert.That(area.IsExplorationUnlocked, Is.True);
+            Assert.That(forest.IsPresentingRestoration, Is.True);
+            float deadline = Time.realtimeSinceStartup + 6f;
+            while (properties.GetFloat(progressId) == 0f && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+                ground.GetPropertyBlock(properties);
+            }
+            Assert.That(properties.GetFloat(progressId), Is.InRange(0.000001f, 0.999999f));
+            Assert.That(ground.enabled, Is.True);
             while (forest.IsPresentingRestoration && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(forest.IsPresentingRestoration, Is.False);
+            Assert.That(oldGroundDisabled, Is.True);
             Assert.That(label.text, Is.EqualTo("탐험 가능"));
             Assert.That(icon.sprite.name, Is.EqualTo("Leaf"));
 
