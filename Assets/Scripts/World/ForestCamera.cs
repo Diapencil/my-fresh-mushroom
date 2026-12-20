@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 
 namespace MyFreshMushroom
@@ -12,12 +13,11 @@ namespace MyFreshMushroom
         [SerializeField, Min(0.1f)] private float minimumZoom = 1.5f;
         [SerializeField, Min(0.01f)] private float zoomSensitivity = 0.2f;
         [SerializeField, Min(0)] private float restorationFocusSeconds = 0.65f;
+        [SerializeField, Min(0.1f)] private float restorationOrthographicSize = 8f;
         private Camera targetCamera;
         private float previousAspect;
         private float maximumZoom;
-        private Vector3 focusStart;
-        private Vector3 focusTarget;
-        private float focusElapsed;
+        private Tween focusTween;
         private Action onFocusFinished;
 
         private void OnEnable()
@@ -30,11 +30,6 @@ namespace MyFreshMushroom
         private void LateUpdate()
         {
             if (targetCamera.aspect != previousAspect) UpdateZoomLimit();
-            if (onFocusFinished == null) return;
-            focusElapsed += Time.unscaledDeltaTime;
-            float progress = Mathf.Clamp01(focusElapsed / restorationFocusSeconds);
-            transform.position = ClampToPanBounds(Vector3.Lerp(focusStart, focusTarget, Mathf.SmoothStep(0, 1, progress)));
-            if (progress >= 1) FinishFocus();
         }
 
         private void OnDisable() => FinishFocus();
@@ -52,24 +47,35 @@ namespace MyFreshMushroom
 
         internal bool TryFocus(Vector3 centre, Action finished)
         {
-            if (!isActiveAndEnabled || onFocusFinished != null) return false;
+            if (!isActiveAndEnabled || focusTween != null) return false;
             centre.z = transform.position.z;
-            centre = ClampToPanBounds(centre);
-            if (restorationFocusSeconds <= 0 || transform.position == centre)
+            float targetSize = ClampZoom(restorationOrthographicSize);
+            if (restorationFocusSeconds <= 0 ||
+                (transform.position == centre && Mathf.Approximately(targetCamera.orthographicSize, targetSize)))
             {
-                transform.position = centre;
+                targetCamera.orthographicSize = targetSize;
+                transform.position = ClampToPanBounds(centre);
                 return false;
             }
 
-            focusStart = transform.position;
-            focusTarget = centre;
-            focusElapsed = 0;
+            var start = transform.position;
+            float startSize = targetCamera.orthographicSize;
             onFocusFinished = finished;
+            focusTween = DOVirtual.Float(0f, 1f, restorationFocusSeconds, progress =>
+            {
+                float size = Mathf.Lerp(startSize, ClampZoom(restorationOrthographicSize), progress);
+                targetCamera.orthographicSize = ClampZoom(size);
+                transform.position = ClampToPanBounds(Vector3.Lerp(start, centre, progress));
+            }).SetEase((time, length, _, _) => Mathf.SmoothStep(0f, 1f, time / length))
+                .SetUpdate(UpdateType.Late, true)
+                .OnComplete(FinishFocus);
             return true;
         }
 
         internal void FinishFocus()
         {
+            focusTween?.Kill();
+            focusTween = null;
             var finished = onFocusFinished;
             onFocusFinished = null;
             finished?.Invoke();
@@ -104,11 +110,11 @@ namespace MyFreshMushroom
         public void Zoom(Vector2 pointer, float scroll)
         {
             Vector3 before = ScreenToWorld(pointer);
-            targetCamera.orthographicSize = Mathf.Clamp(
-                targetCamera.orthographicSize * Mathf.Exp(-scroll * zoomSensitivity),
-                Mathf.Min(minimumZoom, maximumZoom), maximumZoom);
+            targetCamera.orthographicSize = ClampZoom(targetCamera.orthographicSize * Mathf.Exp(-scroll * zoomSensitivity));
             Move(before - ScreenToWorld(pointer));
         }
+
+        private float ClampZoom(float size) => Mathf.Clamp(size, Mathf.Min(minimumZoom, maximumZoom), maximumZoom);
 
         private Vector3 ScreenToWorld(Vector2 pointer) =>
             targetCamera.ScreenToWorldPoint(new Vector3(pointer.x, pointer.y, targetCamera.nearClipPlane));

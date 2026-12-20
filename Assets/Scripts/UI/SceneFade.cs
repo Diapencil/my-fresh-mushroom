@@ -1,4 +1,5 @@
 using System.Collections;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -49,15 +50,13 @@ namespace MyFreshMushroom
 
         private IEnumerator FadeTo(float opacity, float duration)
         {
-            float start = cover.color.a;
-            float elapsed = 0;
-            while (elapsed < duration)
+            if (duration <= 0f)
             {
-                yield return null;
-                elapsed += Time.unscaledDeltaTime;
-                SetOpacity(Mathf.Lerp(start, opacity, elapsed / duration));
+                SetOpacity(opacity);
+                yield break;
             }
-            SetOpacity(opacity);
+            yield return cover.DOFade(opacity, duration).SetEase(Ease.Linear)
+                .SetUpdate(true).SetLink(gameObject).WaitForCompletion();
         }
 
         private void SetOpacity(float opacity)

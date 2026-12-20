@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,39 +16,31 @@ namespace MyFreshMushroom
         private Canvas canvas;
         private Camera worldCamera;
         private Vector3 worldPosition;
-        private float startedAt;
+        private Tween animationTween;
 
         internal void Play(Canvas targetCanvas, Camera camera, Vector3 position, int quantity, Sprite sprite)
         {
             canvas = targetCanvas;
             worldCamera = camera;
             worldPosition = position;
-            startedAt = Time.unscaledTime;
+            animationTween?.Kill();
             amount.text = quantity.ToString();
             icon.sprite = sprite;
             group.alpha = 1f;
             UpdatePosition(0f);
+            animationTween = DOTween.Sequence()
+                .SetUpdate(UpdateType.Late, true)
+                .Append(DOVirtual.Float(0f, riseDistance, duration, UpdatePosition).SetEase(Ease.OutCubic))
+                .Insert(duration * fadeStart, group.DOFade(0f, duration * (1f - fadeStart))
+                    .SetEase((time, length, _, _) => Mathf.SmoothStep(0f, 1f, time / length)))
+                .OnComplete(() => Destroy(gameObject));
         }
 
-        private void LateUpdate()
+        private void OnDestroy() => animationTween?.Kill();
+
+        private void UpdatePosition(float rise)
         {
             if (canvas == null || worldCamera == null) return;
-            float progress = (Time.unscaledTime - startedAt) / duration;
-            if (progress >= 1f)
-            {
-                Destroy(gameObject);
-                return;
-            }
-
-            UpdatePosition(progress);
-            float fade = Mathf.InverseLerp(fadeStart, 1f, progress);
-            group.alpha = 1f - Mathf.SmoothStep(0f, 1f, fade);
-        }
-
-        private void UpdatePosition(float progress)
-        {
-            float remaining = 1f - progress;
-            float rise = riseDistance * (1f - remaining * remaining * remaining);
             var screenPoint = worldCamera.WorldToScreenPoint(worldPosition);
             var uiCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             if (RectTransformUtility.ScreenPointToLocalPointInRectangle((RectTransform)canvas.transform,

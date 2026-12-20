@@ -26,6 +26,8 @@ namespace MyFreshMushroom
         private Vector2? pointerBeforePickup;
         public ForestAreaState SelectedArea { get; private set; }
         public event Action AreaSelectionChanged;
+        internal event Action<ForestAreaState> AreaClicked;
+        private PointerEventData pointerData;
         public bool IsPlacingFacility => placementDefinition != null;
         public event Action PlacementChanged;
         internal bool CanSelectForestArea => ready && isActiveAndEnabled && forest.isActiveAndEnabled
@@ -52,8 +54,16 @@ namespace MyFreshMushroom
             forest.Selection.Changed -= OnFacilitySelected;
             if (session.Tutorial != null) session.Tutorial.Changed -= OnTutorialChanged;
             ready = pressed = dragged = false;
+            // UI subscribers may already be destroyed during scene teardown.
+            ClearPlacement();
+            SelectedArea = null;
+        }
+
+        internal void SuspendForExploration()
+        {
             CancelPlacement();
             SelectArea(null);
+            enabled = false;
         }
 
         private void Update()
@@ -170,7 +180,12 @@ namespace MyFreshMushroom
 
         public void CancelPlacement()
         {
-            if (!IsPlacingFacility) return;
+            if (ClearPlacement()) PlacementChanged?.Invoke();
+        }
+
+        private bool ClearPlacement()
+        {
+            if (!IsPlacingFacility) return false;
             if (movingFacility != null)
                 forest.SetFacilityVisible(movingFacility, true);
             forest.SetGroundTilesVisible(false);
@@ -179,7 +194,7 @@ namespace MyFreshMushroom
             pointerBeforePickup = null;
             pressed = dragged = false;
             forest.HidePlacementPreview();
-            PlacementChanged?.Invoke();
+            return true;
         }
 
         private bool TryGetPlacementCell(Vector2 worldPosition, out Vector2Int cell)
@@ -249,6 +264,7 @@ namespace MyFreshMushroom
 
         private void SelectWorldTarget(FacilityState facility, ForestAreaState area)
         {
+            if (area != null) AreaClicked?.Invoke(area);
             forest.Selection.Select(facility);
             SelectArea(area);
         }
@@ -301,13 +317,25 @@ namespace MyFreshMushroom
             return false;
         }
 
+        internal ForestAreaData GetHoveredArea()
+        {
+            if (!CanSelectForestArea || Mouse.current == null || dragged) return null;
+            Vector2 position = Mouse.current.position.ReadValue();
+            if (!CanPointAtWorld(position))
+                return uiHits.Count > 0 ? uiHits[0].gameObject.GetComponentInParent<ForestAreaPanel>()?.Definition : null;
+            return TryGetWorldPoint(position, out var point) ? forest.FindAreaAt(point) : null;
+        }
+
         private bool CanPointAtWorld(Vector2 position)
         {
+            uiHits.Clear();
             if (!float.IsFinite(position.x) || !float.IsFinite(position.y) || !worldCamera.pixelRect.Contains(position))
                 return false;
             // Raycast at this pointer position, even before the UI module updates its cache.
-            uiHits.Clear();
-            eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = position }, uiHits);
+            pointerData ??= new PointerEventData(eventSystem);
+            pointerData.Reset();
+            pointerData.position = position;
+            eventSystem.RaycastAll(pointerData, uiHits);
             return uiHits.Count == 0;
         }
     }

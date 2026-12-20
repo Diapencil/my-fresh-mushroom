@@ -133,7 +133,7 @@ namespace MyFreshMushroom
             savedBackground = worldCamera.backgroundColor;
             forest.Selection.Select(null);
             forestCamera.enabled = false;
-            worldInput.enabled = false;
+            worldInput.SuspendForExploration();
             forest.gameObject.SetActive(false);
             var centre = activeMap.CameraBounds.center;
             worldCamera.transform.position = new Vector3(centre.x, centre.y, savedPosition.z);

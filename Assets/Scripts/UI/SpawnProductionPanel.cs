@@ -1,5 +1,5 @@
-using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -40,7 +40,7 @@ namespace MyFreshMushroom
         private SpawnRecipeData selectedRecipe;
         private int batches = 1;
         private string feedback = "";
-        private Coroutine feedbackTimer;
+        private Tween feedbackFade;
         private InventoryService inventory;
         private FacilitySelection selection;
         private SpawnProductionService production;
@@ -166,26 +166,26 @@ namespace MyFreshMushroom
             bool succeeded = production.TryGetTotals(selectedRecipe, batches, out _, out int output)
                 && production.TryProduce(selectedRecipe, batches);
             feedback = succeeded ? $"제작 완료 · 종균 {output}개를 만들었습니다." : "보유량과 제작 수량을 확인해 주세요.";
-            if (succeeded) feedbackTimer = StartCoroutine(FadeSuccessFeedback());
+            if (succeeded)
+            {
+                feedbackFade = DOVirtual.Float(1f, 0f, FeedbackFadeSeconds, feedbackText.canvasRenderer.SetAlpha)
+                    .SetEase(Ease.Linear).SetDelay(FeedbackHoldSeconds).SetUpdate(true)
+                    .OnComplete(() =>
+                    {
+                        feedbackFade = null;
+                        ClearFeedback();
+                        Refresh();
+                    });
+            }
             Refresh();
         }
 
         private void ClearFeedback()
         {
-            if (feedbackTimer != null) StopCoroutine(feedbackTimer);
-            feedbackTimer = null;
+            feedbackFade?.Kill();
+            feedbackFade = null;
             feedback = "";
-            if (feedbackText != null) feedbackText.CrossFadeAlpha(1f, 0f, true);
-        }
-
-        private IEnumerator FadeSuccessFeedback()
-        {
-            yield return new WaitForSecondsRealtime(FeedbackHoldSeconds);
-            feedbackText.CrossFadeAlpha(0f, FeedbackFadeSeconds, true);
-            yield return new WaitForSecondsRealtime(FeedbackFadeSeconds);
-            feedbackTimer = null;
-            ClearFeedback();
-            Refresh();
+            if (feedbackText != null) feedbackText.canvasRenderer.SetAlpha(1f);
         }
 
         private void Refresh()
@@ -230,7 +230,7 @@ namespace MyFreshMushroom
 
         private void SetFeedback(string warning)
         {
-            bool showSuccess = feedbackTimer != null;
+            bool showSuccess = feedbackFade != null;
             feedbackText.color = showSuccess ? successColor : warningColor;
             feedbackText.text = showSuccess || string.IsNullOrEmpty(warning) ? feedback : warning;
         }

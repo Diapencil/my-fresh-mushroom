@@ -177,11 +177,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 0
+        y: 141
         width: 434
-        height: 724
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        height: 401
+      alignment: 9
+      pivot: {x: 0.64, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -199,11 +199,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 434
-        y: 0
+        y: 139
         width: 434
-        height: 724
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        height: 412
+      alignment: 9
+      pivot: {x: 0.56, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -221,11 +221,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 868
-        y: 0
+        y: 141
         width: 434
-        height: 724
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        height: 419
+      alignment: 9
+      pivot: {x: 0.51, y: 0.08}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -242,12 +242,12 @@ TextureImporter:
       name: Place4
       rect:
         serializedVersion: 2
-        x: 1302
-        y: 0
-        width: 392
-        height: 724
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        x: 1349
+        y: 140
+        width: 313
+        height: 343
+      alignment: 9
+      pivot: {x: 0.5, y: 0.09}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
@@ -265,11 +265,11 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1693
-        y: 0
+        y: 168
         width: 477
-        height: 724
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
+        height: 358
+      alignment: 9
+      pivot: {x: 0.56, y: 0.06}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []

@@ -26,6 +26,99 @@ namespace MyFreshMushroom.Tests
             GameManager.TutorialEnabledOverride = null;
         }
 
+#if UNITY_EDITOR
+        [UnityTest]
+        public IEnumerator RestorationPreviewCanRestartAndFinishWithoutChangingProgress()
+        {
+            yield return SceneManager.LoadSceneAsync(GameManager.MainScene, LoadSceneMode.Single);
+            yield return null;
+            var session = Object.FindFirstObjectByType<GameManager>();
+            var area = session.ForestAreas["stump-forest"];
+            var forest = Object.FindFirstObjectByType<ForestGridView>();
+            var root = forest.transform.Find("Ground/" + area.Definition.DisplayName);
+            var prefab = area.Definition.RestorationStages[0].RestoredAppearancePrefab.transform;
+            forest.SendMessage("PlayPreview");
+            var restored = root.GetComponentInChildren<RestorationObjects>().transform;
+            Assert.That(restored.Find("leaf_1").localScale, Is.EqualTo(Vector3.zero));
+            foreach (string path in new[] { "grass_1", "grass_2" })
+            {
+                Assert.That(restored.Find(path).localScale, Is.EqualTo(Vector3.zero), path);
+                Assert.That(restored.Find(path).GetComponent<SpriteRenderer>().color.a,
+                    Is.EqualTo(prefab.Find(path).GetComponent<SpriteRenderer>().color.a), path);
+            }
+            Assert.That(restored.Find("leaf_1/leaves_1").localScale, Is.EqualTo(prefab.Find("leaf_1/leaves_1").localScale));
+            Assert.That(restored.Find("stump_0/moss_stump_0").GetComponent<SpriteRenderer>().color.a, Is.Zero);
+            var effect = root.GetComponentInChildren<GroundRestorationEffect>();
+            var ground = effect.GetComponent<SpriteRenderer>();
+            var underlay = restored.Find("Ground").GetComponent<SpriteRenderer>();
+            Assert.That(underlay.enabled, Is.True);
+            Assert.That(underlay.color.a, Is.EqualTo(prefab.Find("Ground").GetComponent<SpriteRenderer>().color.a));
+            Assert.That(underlay.sharedMaterial.renderQueue, Is.LessThan(ground.sharedMaterial.renderQueue));
+            var properties = new MaterialPropertyBlock();
+            int progressId = Shader.PropertyToID("_RestorationProgress");
+            effect.AdvancePreview(5f, 1f);
+            ground.GetPropertyBlock(properties);
+            float firstStep = properties.GetFloat(progressId);
+            Assert.That(firstStep, Is.InRange(0.001f, 0.03f));
+            yield return new WaitForSecondsRealtime(0.35f);
+            ground.GetPropertyBlock(properties);
+            Assert.That(properties.GetFloat(progressId), Is.GreaterThan(firstStep).And.LessThan(0.5f));
+            Assert.That(underlay.color.a, Is.EqualTo(prefab.Find("Ground").GetComponent<SpriteRenderer>().color.a));
+            forest.SendMessage("ReplayPreview");
+            Assert.That(root.GetComponentsInChildren<RestorationObjects>().Length, Is.EqualTo(1));
+            float deadline = Time.realtimeSinceStartup + 8f;
+            while (root.GetComponentInChildren<GroundRestorationEffect>() != null && Time.realtimeSinceStartup < deadline)
+                yield return null;
+            Assert.That(root.GetComponentInChildren<GroundRestorationEffect>(), Is.Null);
+            Assert.That(root.GetComponentInChildren<RestorationObjects>().transform.Find("leaf_1").localScale,
+                Is.EqualTo(prefab.Find("leaf_1").localScale));
+            forest.SendMessage("ReplayPreview");
+            forest.SendMessage("CompletePreview");
+            Assert.That(root.GetComponentInChildren<GroundRestorationEffect>(), Is.Null);
+            Assert.That(root.GetComponentInChildren<RestorationObjects>().transform.Find("leaf_0").localScale,
+                Is.EqualTo(prefab.Find("leaf_0").localScale));
+            forest.SendMessage("ResetPreview");
+            Assert.That(root.GetComponentInChildren<GroundRestorationEffect>(), Is.Not.Null);
+            Assert.That(root.GetComponentInChildren<RestorationObjects>(), Is.Null);
+            Assert.That(area.CompletedRestorationStages, Is.Zero);
+            Assert.That(forest.IsPresentingRestoration, Is.False);
+            forest.SendMessage("EndPreview");
+        }
+#endif
+
+        [UnityTest]
+        public IEnumerator ForestAreaPanelResumesFromCenterAfterHoverAndCancelsInterruptedClicks()
+        {
+            yield return SceneManager.LoadSceneAsync(GameManager.MainScene, LoadSceneMode.Single);
+            yield return null;
+            var layer = Object.FindFirstObjectByType<ForestAreaPanelLayer>();
+            var panel = layer.GetComponentsInChildren<ForestAreaPanel>().First();
+            // Supply pointer states directly so the physical mouse cannot affect timing.
+            layer.enabled = false;
+            panel.UpdateMotion(true, true);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(panel.Scale, Is.EqualTo(1.05f).Within(0.001f));
+            Assert.That(panel.OffsetPixels, Is.Zero.Within(0.001f));
+            panel.Click();
+            panel.Click();
+            yield return new WaitForSecondsRealtime(0.35f);
+            Assert.That(panel.Scale, Is.EqualTo(1.05f).Within(0.001f));
+            panel.Click();
+            panel.UpdateMotion(false, true);
+            yield return new WaitForSecondsRealtime(0.85f);
+            Assert.That(panel.Scale, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(panel.OffsetPixels, Is.InRange(3f, 4.001f));
+            panel.UpdateMotion(true, true);
+            yield return null;
+            panel.UpdateMotion(false, false);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Assert.That(panel.OffsetPixels, Is.Zero.Within(0.001f));
+            Assert.That(panel.Scale, Is.EqualTo(1f).Within(0.001f));
+            panel.Click();
+            panel.gameObject.SetActive(false);
+            Assert.That(panel.Scale, Is.EqualTo(1f));
+        }
+
         [UnityTest]
         public IEnumerator ForestAreaPanelSelectsTheAreaAndTracksRestorationAndCooldown()
         {
@@ -48,6 +141,12 @@ namespace MyFreshMushroom.Tests
             Assert.That(icon.sprite.name, Is.EqualTo("Lock"));
 
             var camera = Camera.main;
+            camera.orthographicSize = 8f;
+            camera.transform.position = new Vector3(areaRoot.position.x, areaRoot.position.y + 8.2f, camera.transform.position.z);
+            yield return null;
+            Assert.That(camera.WorldToScreenPoint(areaRoot.position).y, Is.LessThan(0f));
+            Assert.That(panel.gameObject.activeInHierarchy, Is.True);
+            Assert.That(RectTransformUtility.WorldToScreenPoint(null, label.transform.position).y, Is.GreaterThan(0f));
             camera.transform.position = new Vector3(areaRoot.position.x, areaRoot.position.y, camera.transform.position.z);
             camera.orthographicSize = 2f;
             yield return null;
@@ -91,26 +190,45 @@ namespace MyFreshMushroom.Tests
             int progressId = Shader.PropertyToID("_RestorationProgress");
             ground.GetPropertyBlock(properties);
             Assert.That(properties.GetFloat(progressId), Is.Zero);
-            bool oldGroundDisabled = false;
-            forest.RestorationPresentationChanged += () =>
-            {
-                if (!forest.IsPresentingRestoration && ground != null)
-                    oldGroundDisabled = !ground.enabled;
-            };
+            var opacity = panel.GetComponent<CanvasGroup>();
+            camera.orthographicSize = 4f;
             Assert.That(session.Restoration.TryRestore(area, 0), Is.True);
             Assert.That(area.IsExplorationUnlocked, Is.True);
             Assert.That(forest.IsPresentingRestoration, Is.True);
-            float deadline = Time.realtimeSinceStartup + 6f;
+            Assert.That(worldInput.CanSelectForestArea, Is.False);
+            Assert.That(label.text, Is.EqualTo("복원 필요"));
+            float deadline = Time.realtimeSinceStartup + 12f;
             while (properties.GetFloat(progressId) == 0f && Time.realtimeSinceStartup < deadline)
             {
                 yield return null;
                 ground.GetPropertyBlock(properties);
             }
             Assert.That(properties.GetFloat(progressId), Is.InRange(0.000001f, 0.999999f));
+            Assert.That(camera.orthographicSize, Is.EqualTo(6f).Within(0.001f));
             Assert.That(ground.enabled, Is.True);
+            Assert.That(opacity.alpha, Is.Zero.Within(0.001f));
+            while (ground != null && ground.enabled && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(ground == null || !ground.enabled, Is.True);
+            Assert.That(forest.IsPresentingRestoration, Is.True);
+            Assert.That(opacity.alpha, Is.Zero.Within(0.001f));
+            Assert.That(worldInput.CanSelectForestArea, Is.False);
+            yield return new WaitForSecondsRealtime(0.7f);
+            Assert.That(opacity.alpha, Is.Zero.Within(0.001f));
+            Assert.That(forest.IsPresentingRestoration, Is.True);
+            while (opacity.alpha == 0f && Time.realtimeSinceStartup < deadline) yield return null;
+            Assert.That(label.text, Is.EqualTo("탐험 가능"));
+            Assert.That(worldInput.CanSelectForestArea, Is.False);
             while (forest.IsPresentingRestoration && Time.realtimeSinceStartup < deadline) yield return null;
             Assert.That(forest.IsPresentingRestoration, Is.False);
-            Assert.That(oldGroundDisabled, Is.True);
+            Assert.That(opacity.alpha, Is.EqualTo(1f));
+            Assert.That(worldInput.CanSelectForestArea, Is.True);
+            var restored = areaRoot.GetComponentInChildren<RestorationObjects>().transform;
+            var prefab = area.Definition.RestorationStages[0].RestoredAppearancePrefab.transform;
+            foreach (string path in new[] { "leaf_0", "leaf_1", "tree", "flower_1", "mushroom_1", "grass_1", "grass_2" })
+                Assert.That(Vector3.Distance(restored.Find(path).localScale, prefab.Find(path).localScale),
+                    Is.LessThan(0.0001f), path);
+            Assert.That(restored.Find("stump_0/moss_stump_0").GetComponent<SpriteRenderer>().color.a,
+                Is.EqualTo(prefab.Find("stump_0/moss_stump_0").GetComponent<SpriteRenderer>().color.a).Within(0.0001f));
             Assert.That(label.text, Is.EqualTo("탐험 가능"));
             Assert.That(icon.sprite.name, Is.EqualTo("Leaf"));
 
@@ -125,6 +243,31 @@ namespace MyFreshMushroom.Tests
             Assert.That(label.text, Does.StartWith("재탐험 "));
             session.Exploration.Tick(area.Definition.ExplorationCooldownSeconds);
             Assert.That(label.text, Is.EqualTo("탐험 가능"));
+        }
+
+        [UnityTest]
+        public IEnumerator DisablingWorldInputClearsAreaWithoutNotifyingUi()
+        {
+            yield return SceneManager.LoadSceneAsync(GameManager.MainScene, LoadSceneMode.Single);
+            yield return null;
+            var session = Object.FindFirstObjectByType<GameManager>();
+            var input = Object.FindFirstObjectByType<WorldInteractionController>();
+            var area = session.ForestAreas[session.Exploration.FirstArea.Id];
+            input.SelectAreaFromPanel(area);
+            Assert.That(input.SelectedArea, Is.SameAs(area));
+
+            int changes = 0;
+            input.AreaSelectionChanged += () => changes++;
+            input.enabled = false;
+            Assert.That(input.SelectedArea, Is.Null);
+            Assert.That(changes, Is.Zero);
+
+            input.enabled = true;
+            input.SelectAreaFromPanel(area);
+            Assert.That(changes, Is.EqualTo(1));
+            input.SuspendForExploration();
+            Assert.That(input.SelectedArea, Is.Null);
+            Assert.That(changes, Is.EqualTo(2));
         }
 
         [UnityTest]

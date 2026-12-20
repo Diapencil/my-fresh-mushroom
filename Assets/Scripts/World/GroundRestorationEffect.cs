@@ -14,6 +14,8 @@ namespace MyFreshMushroom
         private static readonly int EdgeId = Shader.PropertyToID("_RestorationEdge");
 
         [SerializeField, Min(0f)] private float duration = 2.5f;
+        [SerializeField, Min(0.1f), Tooltip("Playback rate for the ground and all object animations, including delays.")]
+        private float playbackSpeed = 1f;
         [SerializeField, Tooltip("Restoration origin within the sprite bounds. (0, 0) is bottom left.")]
         private Vector2 centre = new Vector2(0.5f, 0.5f);
         [SerializeField, Min(0.01f), Tooltip("Approximate number of noise cells across the restoration radius.")]
@@ -22,10 +24,13 @@ namespace MyFreshMushroom
         [SerializeField, Range(0.001f, 0.2f)] private float edgeSoftness = 0.035f;
         [SerializeField, Range(0f, 1f), Tooltip("Preview the dissolve in Edit Mode.")]
         private float previewProgress;
+        [SerializeField] private RestorationGroup branches = new RestorationGroup(-0.2f, 0.9f, 0.1f, Ease.InQuad);
+        [SerializeField, Tooltip("Objects already present in the incoming appearance.")]
+        private GameObject[] sharedObjects = Array.Empty<GameObject>();
 
         private SpriteRenderer ground;
         private MaterialPropertyBlock properties;
-        private Tween tween;
+        private Sequence tween;
         private float progress;
         private bool restored;
 
@@ -43,10 +48,22 @@ namespace MyFreshMushroom
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.delayCall -= RefreshPreview;
 #endif
-            tween?.Kill();
+            tween?.Kill(true);
         }
 
 #if UNITY_EDITOR
+        internal void UsePreviewClock()
+        {
+            tween.SetUpdate(UpdateType.Manual, true);
+        }
+
+        internal void AdvancePreview(float deltaTime, float speed)
+        {
+            // Native Inspector menus can block the player loop for several seconds.
+            float step = Mathf.Min(deltaTime, 0.05f) * speed;
+            tween?.ManualUpdate(step, step);
+        }
+
         private void OnValidate()
         {
             // OnValidate can run during asset loading. Touch the renderer on the editor's next update.
@@ -64,7 +81,7 @@ namespace MyFreshMushroom
         }
 #endif
 
-        internal bool TryPlay(Action finished)
+        internal bool TryPlay(RestorationObjects incoming, Action finished)
         {
             if (!isActiveAndEnabled || tween != null || restored || duration <= 0f || ground == null || !ground.enabled
                 || ground.sprite == null || ground.sharedMaterial == null
@@ -72,8 +89,7 @@ namespace MyFreshMushroom
                 return false;
 
             ApplySettings(0f);
-            tween = DOTween.To(() => progress, SetProgress, 1f, duration)
-                .SetEase(Ease.Linear)
+            tween = DOTween.Sequence()
                 .SetUpdate(true)
                 .SetAutoKill(true)
                 .OnKill(() =>
@@ -82,13 +98,32 @@ namespace MyFreshMushroom
                     ApplyRestoredState();
                     finished();
                 });
+            tween.Insert(0f, DOTween.To(() => progress, SetProgress, 1f, duration).SetEase(Ease.Linear));
+            branches.Insert(tween, ArrivalTime, RestorationMotion.Remove);
+            if (incoming != null)
+            {
+                foreach (var shared in sharedObjects)
+                    if (shared != null) shared.SetActive(false);
+                // The restored ground stays visible beneath the dissolving overlay (render queue 3001).
+                incoming.InsertInto(tween, ArrivalTime);
+            }
+            tween.timeScale = Mathf.Max(0.1f, playbackSpeed);
             tween.Play();
             return true;
         }
 
+        private float ArrivalTime(Vector3 position)
+        {
+            // Invert the shader's linear threshold at mean noise, in world XY like RestorationOffset.
+            var footprint = properties.GetVector(FootprintId);
+            var edge = properties.GetVector(EdgeId);
+            float distance = Vector2.Distance(position, new Vector2(footprint.x, footprint.y)) * footprint.z;
+            return duration * Mathf.InverseLerp(-edge.y, 1f + edge.x + edge.y, distance);
+        }
+
         internal void FinishImmediately()
         {
-            if (tween != null) tween.Kill();
+            if (tween != null) tween.Kill(true);
             else ApplyRestoredState();
         }
 
@@ -129,6 +164,7 @@ namespace MyFreshMushroom
 
         private void SetProgress(float value)
         {
+            if (ground == null) return;
             progress = Mathf.Clamp01(value);
             properties.SetFloat(ProgressId, progress);
             ground.SetPropertyBlock(properties);

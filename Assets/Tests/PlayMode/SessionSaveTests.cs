@@ -345,9 +345,11 @@ namespace MyFreshMushroom.Tests
             Assert.That(Forest.IsPresentingRestoration, Is.False);
             var areaRoot = Forest.transform.Find("Ground/" + area.Definition.DisplayName);
             Assert.That(areaRoot.GetComponentInChildren<GroundRestorationEffect>(true), Is.Null);
-            var restoredGround = areaRoot.GetComponentsInChildren<SpriteRenderer>(true)
-                .Single(renderer => renderer.gameObject.name == "Green Forest Floor");
-            Assert.That(restoredGround.enabled, Is.False);
+            var restored = areaRoot.GetComponentInChildren<RestorationObjects>().transform;
+            var prefab = area.Definition.RestorationStages[0].RestoredAppearancePrefab.transform;
+            Assert.That(restored.Find("Ground").GetComponent<SpriteRenderer>().color.a,
+                Is.EqualTo(prefab.Find("Ground").GetComponent<SpriteRenderer>().color.a));
+            Assert.That(restored.Find("tree").localScale, Is.EqualTo(prefab.Find("tree").localScale));
         }
 
         [UnityTest]

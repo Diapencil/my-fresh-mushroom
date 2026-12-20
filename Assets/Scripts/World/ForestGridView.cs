@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
 namespace MyFreshMushroom
@@ -39,6 +40,7 @@ namespace MyFreshMushroom
         [SerializeField] private AreaPlacement[] areas = Array.Empty<AreaPlacement>();
         [SerializeField] private GameManager session;
         [SerializeField] private ForestCamera forestCamera;
+        [SerializeField, Min(0f)] private float restoredViewSeconds = 1f;
 
         private readonly List<FacilityView> facilities = new List<FacilityView>();
         public IReadOnlyList<FacilityView> Facilities => facilities.AsReadOnly();
@@ -54,6 +56,10 @@ namespace MyFreshMushroom
         public Bounds MapBounds { get; private set; }
         public bool IsPresentingRestoration => pendingArea != null;
         public event Action RestorationPresentationChanged;
+        internal event Action<ForestAreaState, Sequence> RestorationPanelExiting;
+        internal event Action<ForestAreaState, Sequence> RestorationPanelEntering;
+        internal ForestAreaState PresentingArea => pendingArea;
+        private Tween panelTransition;
 
         private ForestAreaState pendingArea;
         private GroundRestorationEffect pendingGround;
@@ -71,6 +77,9 @@ namespace MyFreshMushroom
 
         private void OnDisable()
         {
+#if UNITY_EDITOR
+            EndPreview();
+#endif
             if (restoration != null) restoration.Restored -= PresentRestoration;
             restoration = null;
             if (pendingArea == null) return;
@@ -286,6 +295,9 @@ namespace MyFreshMushroom
 
         private void PresentRestoration(ForestAreaState area)
         {
+#if UNITY_EDITOR
+            EndPreview();
+#endif
             var placement = FindPlacement(area.Definition);
             if (placement == null) return;
             if (pendingArea != null)
@@ -295,6 +307,31 @@ namespace MyFreshMushroom
             }
             pendingArea = area;
             RestorationPresentationChanged?.Invoke();
+            PlayPanelTransition(RestorationPanelExiting, FocusRestoration);
+        }
+
+        private void PlayPanelTransition(Action<ForestAreaState, Sequence> build, TweenCallback next)
+        {
+            var sequence = DOTween.Sequence().SetUpdate(true);
+            build?.Invoke(pendingArea, sequence);
+            if (sequence.Duration() <= 0f)
+            {
+                sequence.Kill();
+                next();
+                return;
+            }
+            // A disabled panel can kill its linked tween. Continue without leaving the camera locked.
+            panelTransition = sequence.OnKill(() =>
+            {
+                if (pendingArea == null || panelTransition != sequence) return;
+                panelTransition = null;
+                next();
+            });
+        }
+
+        private void FocusRestoration()
+        {
+            var placement = FindPlacement(pendingArea.Definition);
             if (forestCamera == null || !forestCamera.TryFocus(placement.appearanceRoot.position, PlayGroundRestoration))
                 PlayGroundRestoration();
         }
@@ -305,10 +342,49 @@ namespace MyFreshMushroom
             var placement = FindPlacement(pendingArea.Definition);
             if (placement?.appearance != null && placement.appliedPrefab != GetAppearancePrefab(pendingArea, placement))
             {
-                pendingGround = placement.appearance.GetComponentInChildren<GroundRestorationEffect>();
-                if (pendingGround != null && pendingGround.TryPlay(FinishRestoration)) return;
+                pendingGround = AnimateAppearance(placement, GetAppearancePrefab(pendingArea, placement), ShowRestoredForest);
+                if (pendingGround != null) return;
             }
-            FinishRestoration();
+            ShowRestoredForest();
+        }
+
+        private void ShowRestoredForest()
+        {
+            if (pendingArea == null) return;
+            pendingGround = null;
+            ApplyAppearance(pendingArea);
+            panelTransition = DOVirtual.DelayedCall(restoredViewSeconds, () =>
+                PlayPanelTransition(RestorationPanelEntering, FinishRestoration));
+        }
+
+        private GroundRestorationEffect AnimateAppearance(AreaPlacement placement, GameObject prefab, Action finished)
+        {
+            var outgoing = placement.appearance;
+            var effect = outgoing.GetComponentInChildren<GroundRestorationEffect>();
+            if (effect == null) return null;
+
+            var incoming = prefab != null && prefab.TryGetComponent<RestorationObjects>(out _)
+                ? Instantiate(prefab, placement.appearanceRoot) : null;
+            if (!effect.TryPlay(incoming != null ? incoming.GetComponent<RestorationObjects>() : null, () =>
+                {
+                    if (incoming != null && outgoing != null)
+                    {
+                        outgoing.SetActive(false);
+                        Destroy(outgoing);
+                    }
+                    finished();
+                }))
+            {
+                if (incoming != null) Destroy(incoming);
+                return null;
+            }
+
+            if (incoming != null)
+            {
+                placement.appearance = incoming;
+                placement.appliedPrefab = prefab;
+            }
+            return effect;
         }
 
         private void FinishRestoration()
@@ -316,6 +392,8 @@ namespace MyFreshMushroom
             var area = pendingArea;
             if (area == null) return;
             pendingArea = null;
+            panelTransition?.Kill();
+            panelTransition = null;
             var groundEffect = pendingGround;
             pendingGround = null;
             if (groundEffect != null) groundEffect.FinishImmediately();
@@ -329,7 +407,11 @@ namespace MyFreshMushroom
             if (placement == null) return;
             var prefab = GetAppearancePrefab(area, placement);
             if (placement.appliedPrefab == prefab) return;
+            ReplaceAppearance(placement, prefab);
+        }
 
+        private void ReplaceAppearance(AreaPlacement placement, GameObject prefab)
+        {
             if (placement.appearance != null)
             {
                 placement.appearance.SetActive(false);
@@ -338,6 +420,78 @@ namespace MyFreshMushroom
             placement.appearance = prefab != null ? Instantiate(prefab, placement.appearanceRoot) : null;
             placement.appliedPrefab = prefab;
         }
+
+#if UNITY_EDITOR
+        [Header("Restoration Preview (Play Mode)")]
+        [SerializeField, Tooltip("Leave empty to preview the first area with a restoration effect.")]
+        private ForestAreaData previewForest;
+        [SerializeField, Range(0.1f, 1f)] private float previewSpeed = 1f;
+        private AreaPlacement previewArea;
+        private GroundRestorationEffect previewEffect;
+        private GameObject originalPrefab;
+
+        [ContextMenu("Restoration Preview/Reset")]
+        private void ResetPreview() => Preview(false, false);
+
+        [ContextMenu("Restoration Preview/Play")]
+        private void PlayPreview()
+        {
+            if (previewEffect == null || (previewForest != null && previewArea.definition != previewForest))
+                Preview(true, false);
+        }
+
+        [ContextMenu("Restoration Preview/Complete")]
+        private void CompletePreview() => Preview(false, true);
+
+        [ContextMenu("Restoration Preview/Replay")]
+        private void ReplayPreview() => Preview(true, false);
+
+        private void Preview(bool animate, bool complete)
+        {
+            if (!Application.IsPlaying(gameObject) || !isActiveAndEnabled || pendingArea != null) return;
+            foreach (var area in areas)
+            {
+                if (area.definition == null || (previewForest != null && area.definition != previewForest)
+                    || area.appearanceRoot == null || area.initialAppearancePrefab == null
+                    || area.initialAppearancePrefab.GetComponentInChildren<GroundRestorationEffect>() == null
+                    || area.definition.RestorationStages.Count == 0) continue;
+                var restored = area.definition.RestorationStages[0]?.RestoredAppearancePrefab;
+                if (restored == null || !restored.TryGetComponent<RestorationObjects>(out _)) continue;
+                if (previewArea != null && previewArea != area) EndPreview();
+                if (previewArea == null) originalPrefab = area.appliedPrefab;
+                previewArea = area;
+                if (previewEffect != null) previewEffect.FinishImmediately();
+                ReplaceAppearance(area, complete ? restored : area.initialAppearancePrefab);
+                if (animate)
+                {
+                    previewEffect = AnimateAppearance(area, restored, () => previewEffect = null);
+                    if (previewEffect != null) StartCoroutine(RunPreview(previewEffect));
+                }
+                return;
+            }
+            Debug.LogWarning("No matching forest with a configured restoration preview.", this);
+        }
+
+        private System.Collections.IEnumerator RunPreview(GroundRestorationEffect effect)
+        {
+            effect.UsePreviewClock();
+            yield return null;
+            while (effect != null && effect == previewEffect)
+            {
+                effect.AdvancePreview(Time.unscaledDeltaTime, previewSpeed);
+                yield return null;
+            }
+        }
+
+        [ContextMenu("Restoration Preview/Return to Game State")]
+        private void EndPreview()
+        {
+            if (previewArea == null) return;
+            if (previewEffect != null) previewEffect.FinishImmediately();
+            if (previewArea.appearanceRoot != null) ReplaceAppearance(previewArea, originalPrefab);
+            previewArea = null;
+        }
+#endif
 
         private static GameObject GetAppearancePrefab(ForestAreaState area, AreaPlacement placement)
         {

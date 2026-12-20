@@ -60,6 +60,21 @@ MonoBehaviour:
   lockedColor: {r: 0.78, g: 0.82, b: 0.8, a: 1}
   availableColor: {r: 1, g: 1, b: 1, a: 1}
   cooldownColor: {r: 1, g: 0.66, b: 0.64, a: 1}
+  hoverScale: 1.03
+  hoverSeconds: 0.2
+  pressScale: 0.97
+  pressSeconds: 0.07
+  releaseSeconds: 0.12
+  floatPixels: 4
+  floatPeriod: 3.5
+  staggerSeconds: 0.37
+  centerSeconds: 0.15
+  exitPixels: 15
+  exitSeconds: 0.3
+  entryScale: 0.8
+  peakScale: 1.05
+  entrySeconds: 0.3
+  settleSeconds: 0.2
 --- !u!1 &1100
 GameObject:
   m_ObjectHideFlags: 0

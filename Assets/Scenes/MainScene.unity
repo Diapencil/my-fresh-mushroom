@@ -725,6 +725,7 @@ MonoBehaviour:
   minimumZoom: 3
   zoomSensitivity: 0.2
   restorationFocusSeconds: 0.65
+  restorationOrthographicSize: 6
 --- !u!1 &542903967
 GameObject:
   m_ObjectHideFlags: 0
@@ -1065,6 +1066,8 @@ MonoBehaviour:
     initialAppearancePrefab: {fileID: 100000, guid: 1aeb6c6762394c46a9e633fe0a7df30e, type: 3}
   session: {fileID: 1000102}
   forestCamera: {fileID: 519420033}
+  previewForest: {fileID: 0}
+  previewSpeed: 1
 --- !u!4 &1208591389
 Transform:
   m_ObjectHideFlags: 0
