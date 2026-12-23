@@ -169,7 +169,7 @@ MonoBehaviour:
   startingSpawnCount: 3
   forest: {fileID: 1208591388}
   spawnRecipeDatabase: {fileID: 11400000, guid: c2ce7faf826e4cfb85a8c619258cb306, type: 2}
-  enableTutorial: 0
+  enableTutorial: 1
   tutorialShelfId: starting-oyster-shelf
   firstExplorationMushroom: {fileID: 11400000, guid: fe429714500746a7bdb3a66f1537d784, type: 2}
   firstExplorationArea: {fileID: 11400000, guid: 1a1c42340b2ff8ef581a322000000000, type: 2}
@@ -1066,6 +1066,7 @@ MonoBehaviour:
     initialAppearancePrefab: {fileID: 100000, guid: 1aeb6c6762394c46a9e633fe0a7df30e, type: 3}
   session: {fileID: 1000102}
   forestCamera: {fileID: 519420033}
+  restoredViewSeconds: 1
   previewForest: {fileID: 0}
   previewSpeed: 1
 --- !u!4 &1208591389

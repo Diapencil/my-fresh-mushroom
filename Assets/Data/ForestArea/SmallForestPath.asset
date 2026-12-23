@@ -11,12 +11,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a1c42340addc38f16b29c0000000000, type: 3}
   m_Name: SmallForestPath
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   id: small-forest-path
-  displayName: 작은 숲길
+  displayName: "\uC791\uC740 \uC232\uAE38"
   startsOpenForExploration: 1
   restorationStages: []
   explorationMapPrefabs:
   - {fileID: 100000, guid: 89ac250767dc4b7d8a629142d6212dc8, type: 3}
+  - {fileID: 100000, guid: 07501727ca588054a83dbdd68894299d, type: 3}
   tutorialExplorationMap: {fileID: 11400000, guid: dad4fd88099ee6e44baf453e85d0265f, type: 3}
   explorationCooldownSeconds: 60
