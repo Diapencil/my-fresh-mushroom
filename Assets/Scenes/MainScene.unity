@@ -453,7 +453,7 @@ MonoBehaviour:
   rewardCanvas: {fileID: 1000202}
   rewardFeedbackPrefab: {fileID: 7300003, guid: 5a59933fa3a2c02408a30dc9b1e2139f, type: 3}
   minimumZoom: 4
-  maximumZoom: 10
+  maximumZoom: 15
   zoomSensitivity: 0.2
 --- !u!114 &9001004 stripped
 MonoBehaviour:

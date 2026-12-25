@@ -1,23 +1,10 @@
 fileFormatVersion: 2
-guid: 76aa50261a2931c41ba0267c69f7750b
+guid: 3fc95e1586bf18b4190708edf3134ae6
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3646139786539697484
-    second: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-      \uD328\uCE58_0"
-  - first:
-      213: -4963739580425656294
-    second: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-      \uD328\uCE58_1"
-  - first:
-      213: -5308113395552679065
-    second: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-      \uD328\uCE58_2"
-  - first:
-      213: 3775171212583117036
-    second: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-      \uD328\uCE58_3"
+      213: -366770943789981610
+    second: StumpForest-A-Meadow-16384_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -85,7 +72,7 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 4
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 16384
     resizeAlgorithm: 0
     textureFormat: -1
     textureCompression: 1
@@ -126,14 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-        \uD328\uCE58_0"
+      name: StumpForest-A-Meadow-16384_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1515
-        height: 1010
+        width: 16384
+        height: 9216
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -142,77 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c450e1a51d0b99230800000000000000
-      internalID: 3646139786539697484
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-        \uD328\uCE58_1"
-      rect:
-        serializedVersion: 2
-        x: 1080
-        y: 991
-        width: 19
-        height: 25
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: a18ae2f86214d1bb0800000000000000
-      internalID: -4963739580425656294
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-        \uD328\uCE58_2"
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 797
-        width: 13
-        height: 47
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 76b07968dfac556b0800000000000000
-      internalID: -5308113395552679065
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain
-        \uD328\uCE58_3"
-      rect:
-        serializedVersion: 2
-        x: 0
-        y: 417
-        width: 5
-        height: 17
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ce02c44573a146430800000000000000
-      internalID: 3775171212583117036
+      spriteID: 650a67515c7f8eaf0800000000000000
+      internalID: -366770943789981610
       vertices: []
       indices: 
       edges: []
@@ -231,10 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain \uD328\uCE58_0": 3646139786539697484
-      "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain \uD328\uCE58_1": -4963739580425656294
-      "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain \uD328\uCE58_2": -5308113395552679065
-      "\uBC1D\uC740 \uCD08\uB85D \uAC00\uC7A5\uC790\uB9AC\uC758 \uD759\uD130errain \uD328\uCE58_3": 3775171212583117036
+      StumpForest-A-Meadow-16384_0: -366770943789981610
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

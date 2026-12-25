@@ -19,5 +19,6 @@ MonoBehaviour:
   explorationMapPrefabs:
   - {fileID: 100000, guid: 89ac250767dc4b7d8a629142d6212dc8, type: 3}
   - {fileID: 100000, guid: 07501727ca588054a83dbdd68894299d, type: 3}
+  - {fileID: 100000, guid: 813f3dafb75729d4996986d36c7c058b, type: 3}
   tutorialExplorationMap: {fileID: 11400000, guid: dad4fd88099ee6e44baf453e85d0265f, type: 3}
   explorationCooldownSeconds: 60

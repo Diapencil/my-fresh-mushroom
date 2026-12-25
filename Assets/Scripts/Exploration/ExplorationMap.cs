@@ -26,7 +26,13 @@ namespace MyFreshMushroom
 
             internal void BindShadow()
             {
-                shadowRenderer = sprite.transform.Find("Shadow")?.GetComponent<SpriteRenderer>();
+                shadowRenderer = null;
+                foreach (Transform child in sprite.transform)
+                {
+                    if (child.name.StartsWith("Shadow", StringComparison.Ordinal)
+                        && child.TryGetComponent<SpriteRenderer>(out shadowRenderer))
+                        break;
+                }
             }
 
             internal void SetVisible(bool visible)

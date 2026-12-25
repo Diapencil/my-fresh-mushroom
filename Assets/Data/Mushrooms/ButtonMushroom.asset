@@ -11,10 +11,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0199d1180b14ce48abc3242b06fb521, type: 3}
   m_Name: ButtonMushroom
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   id: button
-  displayName: 양송이버섯
-  icon: {fileID: 21300000, guid: 396a8b84d6f246948eb3b26b6583378f, type: 3}
+  displayName: "\uC591\uC1A1\uC774\uBC84\uC12F"
+  icon: {fileID: 21300000, guid: af64c186b6063234b8551fdd3d4bc40c, type: 3}
+  spawnIcon: {fileID: 21300000, guid: 4f094ac254a227444bda0458e1bcb4ca, type: 3}
+  growthDurationSeconds: 120
   baseHarvestYield: 3
   wateredHarvestYield: 5
+  growthStageWeights: {x: 1, y: 1, z: 1}
   growthStageSprites: []
