@@ -11,9 +11,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a1c42340addc38f16b29c0000000000, type: 3}
   m_Name: StumpForest
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   id: stump-forest
-  displayName: 그루터기 숲
+  displayName: "\uADF8\uB8E8\uD130\uAE30 \uC232"
   startsOpenForExploration: 0
   restorationStages:
   - costs:
@@ -25,4 +25,7 @@ MonoBehaviour:
     opensExploration: 1
   explorationMapPrefabs:
   - {fileID: 100000, guid: 2238ec3afbf0449dbe24d5505ce33aca, type: 3}
+  - {fileID: 100000, guid: 1bc9143664e82bb41bcc512970588f97, type: 3}
+  - {fileID: 100000, guid: 87f1b7e164a684b4f89cecb9dc532ac6, type: 3}
+  tutorialExplorationMap: {fileID: 0}
   explorationCooldownSeconds: 60
