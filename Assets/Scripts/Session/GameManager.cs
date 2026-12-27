@@ -166,6 +166,7 @@ namespace MyFreshMushroom
             }
             forest.Initialize(facilities);
             Cultivation = new CultivationService(inventory, forest.Selection.Registered, Tutorial);
+            foreach (var view in forest.Facilities) view.BindIndicator(Cultivation, Tutorial);
             SpawnProduction = new SpawnProductionService(inventory, progress, spawnRecipes, Tutorial);
             Tutorial?.Bind(Cultivation, SpawnProduction);
             Exploration = new ExplorationService(inventory, progress, firstExplorationArea,

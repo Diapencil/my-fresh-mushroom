@@ -73,36 +73,32 @@ MonoBehaviour:
     mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
     sprite: {fileID: 4064281151322194884}
     yield: 2
-    hint: "\uB9F5\uC758 \uC67C\uCABD \uC704 \uB05D\uC744 \uC790\uC138\uD788 \uC0B4\uD3B4\uBCF4\uC138\uC694. "
+    hint: "\uC67C\uCABD \uC704 \uADF8\uB8E8\uD130\uAE30 \uBC14\uB85C \uC544\uB798\uC758 \uD480\uBC2D\uC744 \uC0B4\uD3B4\uBCF4\uC138\uC694."
   - id: button-up
     mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
     sprite: {fileID: 5923235183416093043}
     yield: 4
-    hint: "\uB9F5\uC758 \uC704\uCABD \uC911\uC559\uC758 \uB098\uBB34 \uC0AC\uC774
-      \uACF5\uAC04\uC744 \uC790\uC138\uD788 \uC0B4\uD3B4\uBCF4\uC138\uC694."
+    hint: "\uB9F5 \uC704\uCABD \uC911\uC559\uC758 \uB098\uBB34 \uC0AC\uC774\uB97C \uC0B4\uD3B4\uBCF4\uC138\uC694."
   - id: button-left
     mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
     sprite: {fileID: 2916538961388435265}
     yield: 2
-    hint: "\uB9F5\uC758 \uC67C\uCABD\uC758 \uD770\uC0C9 \uAF43 \uC8FC\uBCC0\uC744
-      \uC790\uC138\uD788 \uC0B4\uD3B4\uBCF4\uC138\uC694. "
+    hint: "\uC67C\uCABD \uD770 \uAF43\uACFC \uC18D\uC774 \uBE48 \uADF8\uB8E8\uD130\uAE30 \uC0AC\uC774\uB97C \uC0B4\uD3B4\uBCF4\uC138\uC694."
   - id: button-center
     mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
     sprite: {fileID: 5897159977694455244}
     yield: 2
-    hint: "\uB9F5\uC758 \uC815\uC911\uC559\uC744 \uC790\uC138\uD788 \uC0B4\uD3B4\uBCF4\uC138\uC694."
+    hint: "\uB9F5 \uC911\uC559\uC758 \uC791\uC740 \uB098\uBB34\uC232 \uC67C\uD3B8\uC744 \uC0B4\uD3B4\uBCF4\uC138\uC694."
   - id: button-upright
     mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
     sprite: {fileID: 21200008}
     yield: 4
-    hint: "\uB9F5\uC758 \uC624\uB978\uCABD \uC704 \uB098\uBB34\uB85C \uB458\uB7EC\uC2F8\uC778
-      \uACF5\uAC04\uC744 \uC790\uC138\uD788 \uC0B4\uD3B4\uBCF4\uC138\uC694."
+    hint: "\uC624\uB978\uCABD \uC704 \uC18D\uC774 \uBE48 \uD1B5\uB098\uBB34 \uC67C\uD3B8\uC744 \uC0B4\uD3B4\uBCF4\uC138\uC694."
   - id: button-downleft
     mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
     sprite: {fileID: 21200009}
     yield: 6
-    hint: "\uB9F5\uC758 \uC544\uB798\uCABD \uB098\uBB34 \uC0AC\uC774\uC758 \uACF5\uAC04\uC744
-      \uC790\uC138\uD788 \uC0B4\uD3B4\uBCF4\uC138\uC694."
+    hint: "\uB9F5 \uC544\uB798\uCABD\uC5D0 \uB098\uB780\uD788 \uC120 \uB450 \uADF8\uB8E8\uD130\uAE30 \uC544\uB798\uB97C \uC0B4\uD3B4\uBCF4\uC138\uC694."
   - id: shiitake-centerleft
     mushroom: {fileID: 11400000, guid: fe429714500746a7bdb3a66f1537d784, type: 2}
     sprite: {fileID: 588291060067486159}

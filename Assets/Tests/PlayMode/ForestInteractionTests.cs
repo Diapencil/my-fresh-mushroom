@@ -28,6 +28,33 @@ namespace MyFreshMushroom.Tests
 
 #if UNITY_EDITOR
         [UnityTest]
+        public IEnumerator CultivationIndicatorTracksAvailableActions()
+        {
+            yield return SceneManager.LoadSceneAsync(GameManager.MainScene, LoadSceneMode.Single);
+            var service = Object.FindFirstObjectByType<GameManager>().Cultivation;
+            var view = Object.FindFirstObjectByType<ForestGridView>().Facilities
+                .Single(item => item.State.InstanceId == "starting-oyster-shelf");
+            var water = view.transform.Find("WaterIndicator(Clone)").gameObject;
+            var harvest = view.transform.Find("HarvestIndicator(Clone)").gameObject;
+            Assert.That(water.transform.Find("Icon").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("WaterDrops"));
+            Assert.That(harvest.transform.Find("Icon").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("HarvestMushroom"));
+            var shelf = view.State;
+            Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
+            Assert.That(service.TryInoculate(shelf), Is.True);
+            Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
+            service.Tick(shelf.Cultivation.SecondsUntilWatering);
+            Assert.That(water.activeSelf, Is.True);
+            Assert.That(harvest.activeSelf, Is.False);
+            Assert.That(service.TryWater(shelf), Is.True);
+            Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
+            service.Tick(shelf.Cultivation.RemainingSeconds);
+            Assert.That(water.activeSelf, Is.False);
+            Assert.That(harvest.activeSelf, Is.True);
+            Assert.That(service.TryHarvest(shelf), Is.True);
+            Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
+        }
+
+        [UnityTest]
         public IEnumerator RestorationPreviewCanRestartAndFinishWithoutChangingProgress()
         {
             yield return SceneManager.LoadSceneAsync(GameManager.MainScene, LoadSceneMode.Single);

@@ -213,6 +213,7 @@ namespace MyFreshMushroom
             view.Initialize(state, Grid);
             facilities.Add(view);
             Selection.Registered.Add(state);
+            if (session != null) view.BindIndicator(session.Cultivation, session.Tutorial);
         }
 
         internal void MoveFacility(FacilityState state, Vector2Int origin, bool flipped)

@@ -6,6 +6,12 @@ namespace MyFreshMushroom
     [RequireComponent(typeof(SpriteRenderer), typeof(PolygonCollider2D), typeof(LineRenderer))]
     public sealed class FacilityView : MonoBehaviour
     {
+        [SerializeField] private GameObject waterIndicatorPrefab;
+        [SerializeField] private GameObject harvestIndicatorPrefab;
+        private GameObject waterIndicator;
+        private GameObject harvestIndicator;
+        private CultivationService cultivation;
+        private TutorialManager tutorial;
         public FacilityState State { get; private set; }
         public int SortingOrder => GetComponent<SpriteRenderer>().sortingOrder;
         private LineRenderer outline;
@@ -32,6 +38,26 @@ namespace MyFreshMushroom
             RefreshOutline();
             State.Cultivation.Changed += RefreshGrowth;
             RefreshGrowth();
+        }
+
+        internal void BindIndicator(CultivationService service, TutorialManager rules)
+        {
+            if (State.Definition.Kind != FacilityKind.CultivationShelf || cultivation != null) return;
+            cultivation = service;
+            tutorial = rules;
+            Vector3 anchor = Vector3.up * GetComponent<SpriteRenderer>().sprite.bounds.max.y;
+            waterIndicator = Instantiate(waterIndicatorPrefab, transform);
+            harvestIndicator = Instantiate(harvestIndicatorPrefab, transform);
+            waterIndicator.transform.localPosition = harvestIndicator.transform.localPosition = anchor;
+            State.Cultivation.Changed += RefreshIndicator;
+            if (tutorial != null) tutorial.Changed += RefreshIndicator;
+            RefreshIndicator();
+        }
+
+        private void RefreshIndicator()
+        {
+            waterIndicator.SetActive(cultivation.CanWater(State));
+            harvestIndicator.SetActive(cultivation.CanHarvest(State));
         }
 
         internal void RefreshPlacement(ForestGrid grid)
@@ -117,7 +143,10 @@ namespace MyFreshMushroom
 
         private void OnDestroy()
         {
-            if (State != null) State.Cultivation.Changed -= RefreshGrowth;
+            if (tutorial != null) tutorial.Changed -= RefreshIndicator;
+            if (State == null) return;
+            State.Cultivation.Changed -= RefreshGrowth;
+            State.Cultivation.Changed -= RefreshIndicator;
         }
     }
 }

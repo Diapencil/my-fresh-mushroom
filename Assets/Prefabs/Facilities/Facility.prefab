@@ -262,3 +262,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f9ef3f0d155afe949bb78e0e342b3972, type: 3}
   m_Name: 
   m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.FacilityView
+  waterIndicatorPrefab: {fileID: 100001, guid: 6e3a254bfe32486a967bf25047951d13, type: 3}
+  harvestIndicatorPrefab: {fileID: 100001, guid: e72f83663fcc4354a9924f21e3a353a2, type: 3}
