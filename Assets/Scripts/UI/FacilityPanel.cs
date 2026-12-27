@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using System;
@@ -9,23 +10,20 @@ namespace MyFreshMushroom
         [SerializeField] private ForestGridView forest;
         [SerializeField] private GameManager session;
         [SerializeField] private Button inoculateButton;
-        [SerializeField] private Button waterButton;
         private FacilitySelection selection;
         private FacilityState observedFacility;
         private InventoryService inventory;
         private TutorialManager tutorial;
         private bool actionsVisible = true;
-        private readonly KoreanUiFont uiFont = new KoreanUiFont();
         public RectTransform InoculateButtonTransform => (RectTransform)inoculateButton.transform;
-        public RectTransform WaterButtonTransform => (RectTransform)waterButton.transform;
         public string Status { get; private set; } = "";
         public event Action StatusChanged;
 
         private void OnEnable()
         {
-            if (forest == null || session == null || inoculateButton == null || waterButton == null)
+            if (forest == null || session == null || inoculateButton == null)
             {
-                Debug.LogError("FacilityPanel requires forest, GameManager, inoculation and watering buttons.", this);
+                Debug.LogError("FacilityPanel requires forest, GameManager and an inoculation button.", this);
                 return;
             }
             forest.Initialize();
@@ -34,14 +32,7 @@ namespace MyFreshMushroom
             tutorial = session.Tutorial;
             if (tutorial != null) tutorial.Changed += RefreshCurrent;
             inoculateButton.onClick.AddListener(InoculateSelected);
-            waterButton.onClick.AddListener(WaterSelected);
             ConfigureButtonLabel();
-            var waterLabel = waterButton.GetComponentInChildren<Text>(true);
-            if (waterLabel != null)
-            {
-                uiFont.Apply(waterLabel);
-                waterLabel.text = "물 주기";
-            }
             inventory.Changed += RefreshCurrent;
             selection = forest.Selection;
             selection.Changed += Observe;
@@ -56,7 +47,6 @@ namespace MyFreshMushroom
             if (tutorial != null) tutorial.Changed -= RefreshCurrent;
             tutorial = null;
             if (inoculateButton != null) inoculateButton.onClick.RemoveListener(InoculateSelected);
-            if (waterButton != null) waterButton.onClick.RemoveListener(WaterSelected);
             inventory = null;
             observedFacility = null;
             selection = null;
@@ -90,29 +80,13 @@ namespace MyFreshMushroom
 
         private void ConfigureButtonLabel()
         {
-            var label = inoculateButton.GetComponentInChildren<Text>(true);
+            var label = inoculateButton.GetComponentInChildren<TMP_Text>(true);
             if (label == null) return;
-            uiFont.Apply(label);
             label.text = "종균 심기";
-        }
-
-        private void WaterSelected()
-        {
-            if (observedFacility == null || !session.IsInitialized) return;
-            session.Cultivation.TryWater(observedFacility);
-            RefreshCurrent();
-        }
-
-        private void OnDestroy()
-        {
-            uiFont.Dispose();
         }
 
         private void Refresh(FacilityState state)
         {
-            bool canWater = session.Cultivation.CanWater(state);
-            waterButton.gameObject.SetActive(actionsVisible && canWater);
-            waterButton.interactable = canWater;
             bool emptyShelf = state != null && state.Definition.Kind == FacilityKind.CultivationShelf
                 && state.Cultivation.Stage == GrowthStage.Empty;
             inoculateButton.gameObject.SetActive(actionsVisible && emptyShelf);

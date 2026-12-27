@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,17 +11,17 @@ namespace MyFreshMushroom
         [SerializeField] private Vector2 popupSize = new Vector2(800, 420);
         [SerializeField] private ScrollRect list;
         [SerializeField] private PopupListCard cardPrefab;
-        [SerializeField] private Text placeholder;
+        [SerializeField] private TMP_Text placeholder;
         [SerializeField] private GameObject details;
         [SerializeField] private ScrollRect detailScroll;
         [SerializeField] private Image facilityImage;
-        [SerializeField] private Text footprint;
-        [SerializeField] private Text facilityName;
-        [SerializeField] private Text description;
+        [SerializeField] private TMP_Text footprint;
+        [SerializeField] private TMP_Text facilityName;
+        [SerializeField] private TMP_Text description;
         [SerializeField] private RectTransform costGrid;
         [SerializeField] private PopupResourceAmount costCardPrefab;
-        [SerializeField] private Text costTooltip;
-        [SerializeField] private Text warning;
+        [SerializeField] private TMP_Text costTooltip;
+        [SerializeField] private TMP_Text warning;
         [SerializeField] private Button buildButton;
 
         private readonly List<PopupListCard> cards = new List<PopupListCard>();
@@ -28,19 +29,16 @@ namespace MyFreshMushroom
         private readonly List<PopupResourceAmount> costCards = new List<PopupResourceAmount>();
         private readonly (MushroomData Mushroom, int Required)[] selectedCosts = new (MushroomData, int)[1];
         private GameManager session;
-        private KoreanUiFont font;
         private Action<FacilityData> beginBuild;
         private FacilityData selected;
         private PopupResourceAmount hoveredCost;
 
         public Vector2 PopupSize => popupSize;
 
-        public void Initialize(GameManager game, KoreanUiFont uiFont, Action<FacilityData> onBuild)
+        public void Initialize(GameManager game, Action<FacilityData> onBuild)
         {
             session = game;
-            font = uiFont;
             beginBuild = onBuild;
-            foreach (var text in GetComponentsInChildren<Text>(true)) font.Apply(text);
             warning.color = costCardPrefab.InsufficientColor;
             buildButton.onClick.AddListener(Build);
             detailScroll.onValueChanged.AddListener(_ => HideCostTooltip());
@@ -67,7 +65,6 @@ namespace MyFreshMushroom
             {
                 int index = cards.Count;
                 var card = Instantiate(cardPrefab, list.content);
-                card.ApplyFont(font);
                 card.Button.onClick.AddListener(() => Select(index));
                 cards.Add(card);
             }
@@ -125,7 +122,6 @@ namespace MyFreshMushroom
                 if (i == costCards.Count)
                 {
                     var card = Instantiate(costCardPrefab, costGrid);
-                    foreach (var label in card.GetComponentsInChildren<Text>(true)) font.Apply(label);
                     card.HoverChanged += OnCostHover;
                     costCards.Add(card);
                 }

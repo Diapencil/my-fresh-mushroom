@@ -176,7 +176,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
-  m_AdditionalShaderChannelsFlag: 0
+  m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
   m_SortingOrder: 0
@@ -311,6 +311,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 101, guid: 8f0095493c7f4f49a39b0cf996e8ff82, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8501000000000000030, guid: 8f0095493c7f4f49a39b0cf996e8ff82, type: 3}
+      propertyPath: outlineWidth
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8501000000000000031, guid: 8f0095493c7f4f49a39b0cf996e8ff82, type: 3}
+      propertyPath: outlineWidth
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8501000000000000032, guid: 8f0095493c7f4f49a39b0cf996e8ff82, type: 3}
+      propertyPath: outlineWidth
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8501000000000000033, guid: 8f0095493c7f4f49a39b0cf996e8ff82, type: 3}
+      propertyPath: outlineWidth
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []

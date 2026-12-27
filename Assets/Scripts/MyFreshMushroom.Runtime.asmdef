@@ -3,6 +3,7 @@
     "rootNamespace": "MyFreshMushroom",
     "references": [
         "UnityEngine.UI",
+        "Unity.TextMeshPro",
         "Unity.InputSystem",
         "DOTween.Modules"
     ],

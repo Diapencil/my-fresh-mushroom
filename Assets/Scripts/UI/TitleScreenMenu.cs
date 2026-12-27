@@ -16,14 +16,12 @@ namespace MyFreshMushroom
         [SerializeField] private Button quit;
         [SerializeField] private GameplayPopup popup;
 
-        private readonly KoreanUiFont font = new KoreanUiFont();
         private Button lastSelected;
         private bool leaving;
 
         private void Start()
         {
-            foreach (var label in menu.GetComponentsInChildren<Text>()) font.Apply(label);
-            popup.Initialize(font, ClosePopup, null);
+            popup.Initialize(ClosePopup, null);
             newGame.onClick.AddListener(ConfirmNewGame);
             continueGame.onClick.AddListener(ContinueGame);
             settings.onClick.AddListener(OpenSettings);
@@ -107,7 +105,6 @@ namespace MyFreshMushroom
             continueGame.onClick.RemoveListener(ContinueGame);
             settings.onClick.RemoveListener(OpenSettings);
             quit.onClick.RemoveListener(Quit);
-            font.Dispose();
         }
     }
 }

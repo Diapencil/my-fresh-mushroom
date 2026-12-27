@@ -123,7 +123,7 @@ GameObject:
   - component: {fileID: 7300011}
   - component: {fileID: 7300012}
   - component: {fileID: 7300013}
-  - component: {fileID: 7300014}
+  - component: {fileID: 8501000000000000001}
   m_Layer: 5
   m_Name: Amount
   m_TagString: Untagged
@@ -167,9 +167,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7300010}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1198d7b2324d4bb7846bfda58eb19dbe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.PopupLabel
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 0.71, g: 0.98, b: 0.54, a: 1}
   m_RaycastTarget: 0
@@ -178,35 +178,26 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 25
-    m_FontStyle: 1
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 25
-    m_Alignment: 3
-    m_AlignByGeometry: 0
-    m_RichText: 0
-    m_HorizontalOverflow: 1
-    m_VerticalOverflow: 1
-    m_LineSpacing: 1
-  m_Text: 1
---- !u!114 &7300014
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7300010}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.09, g: 0.21, b: 0.1, a: 0.95}
-  m_EffectDistance: {x: 1.25, y: -1.25}
-  m_UseGraphicAlpha: 1
+  m_text: 1
+  m_fontAsset: {fileID: 11400000, guid: 57ddccbd7d87a464a88da5e3dcb0eb1f, type: 2}
+  m_sharedMaterial: {fileID: -6928219090386054923, guid: 57ddccbd7d87a464a88da5e3dcb0eb1f, type: 2}
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4287298229
+  m_fontColor: {r: 0.71, g: 0.98, b: 0.54, a: 1}
+  m_fontSize: 25
+  m_fontSizeBase: 25
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 10
+  m_fontSizeMax: 25
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_TextWrappingMode: 0
+  m_overflowMode: 0
+  m_enableExtraPadding: 1
+  m_isRichText: 0
 --- !u!1 &7300020
 GameObject:
   m_ObjectHideFlags: 0
@@ -314,7 +305,7 @@ GameObject:
   - component: {fileID: 7300031}
   - component: {fileID: 7300032}
   - component: {fileID: 7300033}
-  - component: {fileID: 7300034}
+  - component: {fileID: 8501000000000000002}
   m_Layer: 5
   m_Name: Plus Sign
   m_TagString: Untagged
@@ -358,9 +349,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 7300030}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1198d7b2324d4bb7846bfda58eb19dbe, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.PopupLabel
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 0.71, g: 0.98, b: 0.54, a: 1}
   m_RaycastTarget: 0
@@ -369,21 +360,43 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 25
-    m_FontStyle: 1
-    m_BestFit: 0
-    m_MinSize: 10
-    m_MaxSize: 25
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 0
-    m_HorizontalOverflow: 1
-    m_VerticalOverflow: 1
-    m_LineSpacing: 1
-  m_Text: +
---- !u!114 &7300034
+  m_text: +
+  m_fontAsset: {fileID: 11400000, guid: 57ddccbd7d87a464a88da5e3dcb0eb1f, type: 2}
+  m_sharedMaterial: {fileID: -6928219090386054923, guid: 57ddccbd7d87a464a88da5e3dcb0eb1f, type: 2}
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4287298229
+  m_fontColor: {r: 0.71, g: 0.98, b: 0.54, a: 1}
+  m_fontSize: 25
+  m_fontSizeBase: 25
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 10
+  m_fontSizeMax: 25
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_TextWrappingMode: 0
+  m_overflowMode: 0
+  m_enableExtraPadding: 1
+  m_isRichText: 0
+--- !u!114 &8501000000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7300010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1198d7b2324d4bb7846bfda58eb19dbe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.UIFontBinding
+  settings: {fileID: 11400000, guid: 2f7b36194cb645159c1569776bf06555, type: 2}
+  bold: 1
+  outlineColor: {r: 0.09, g: 0.21, b: 0.1, a: 0.95}
+  outlineWidth: 0.35
+--- !u!114 &8501000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -392,9 +405,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 7300030}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e19747de3f5aca642ab2be37e372fb86, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Outline
-  m_EffectColor: {r: 0.09, g: 0.21, b: 0.1, a: 0.95}
-  m_EffectDistance: {x: 1.25, y: -1.25}
-  m_UseGraphicAlpha: 1
+  m_Script: {fileID: 11500000, guid: 1198d7b2324d4bb7846bfda58eb19dbe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.UIFontBinding
+  settings: {fileID: 11400000, guid: 2f7b36194cb645159c1569776bf06555, type: 2}
+  bold: 1
+  outlineColor: {r: 0.09, g: 0.21, b: 0.1, a: 0.95}
+  outlineWidth: 0.35

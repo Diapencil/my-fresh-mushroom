@@ -267,6 +267,13 @@ namespace MyFreshMushroom
             if (area != null) AreaClicked?.Invoke(area);
             forest.Selection.Select(facility);
             SelectArea(area);
+            if (facility == null) return;
+
+            var cultivation = session.Cultivation;
+            if (cultivation.CanWater(facility))
+                cultivation.TryWater(facility);
+            else if (cultivation.CanHarvest(facility))
+                cultivation.TryHarvest(facility);
         }
 
         public bool TrySelectAtScreenPosition(Vector2 position)
@@ -311,7 +318,7 @@ namespace MyFreshMushroom
                 var bounds = view.GetComponent<SpriteRenderer>().bounds;
                 if (worldPosition.x < bounds.min.x || worldPosition.x > bounds.max.x
                     || worldPosition.y < bounds.min.y || worldPosition.y > bounds.max.y) return false;
-                forest.Selection.Select(target);
+                SelectWorldTarget(target, null);
                 return true;
             }
             return false;

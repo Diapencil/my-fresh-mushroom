@@ -133,6 +133,7 @@ GameObject:
   - component: {fileID: 30101}
   - component: {fileID: 30102}
   - component: {fileID: 30103}
+  - component: {fileID: 8501000000000000006}
   m_Layer: 5
   m_Name: Label
   m_TagString: Untagged
@@ -176,9 +177,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 30100}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1198d7b2324d4bb7846bfda58eb19dbe, type: 3}
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name:
-  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.PopupLabel
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
   m_Material: {fileID: 0}
   m_Color: {r: 1.000000, g: 0.968627, b: 0.909804, a: 1}
   m_RaycastTarget: 0
@@ -187,17 +188,39 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_FontData:
-    m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 21
-    m_FontStyle: 1
-    m_BestFit: 1
-    m_MinSize: 15
-    m_MaxSize: 21
-    m_Alignment: 4
-    m_AlignByGeometry: 0
-    m_RichText: 0
-    m_HorizontalOverflow: 0
-    m_VerticalOverflow: 0
-    m_LineSpacing: 1
-  m_Text: "\ud655\uc778"
+  m_text: "\ud655\uc778"
+  m_fontAsset: {fileID: 11400000, guid: 57ddccbd7d87a464a88da5e3dcb0eb1f, type: 2}
+  m_sharedMaterial: {fileID: -6928219090386054923, guid: 57ddccbd7d87a464a88da5e3dcb0eb1f, type: 2}
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4293457919
+  m_fontColor: {r: 1.000000, g: 0.968627, b: 0.909804, a: 1}
+  m_fontSize: 21
+  m_fontSizeBase: 21
+  m_fontWeight: 400
+  m_enableAutoSizing: 1
+  m_fontSizeMin: 15
+  m_fontSizeMax: 21
+  m_HorizontalAlignment: 2
+  m_VerticalAlignment: 4096
+  m_textAlignment: 65535
+  m_TextWrappingMode: 1
+  m_overflowMode: 0
+  m_enableExtraPadding: 0
+  m_isRichText: 0
+--- !u!114 &8501000000000000006
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 30100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1198d7b2324d4bb7846bfda58eb19dbe, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.UIFontBinding
+  settings: {fileID: 11400000, guid: 2f7b36194cb645159c1569776bf06555, type: 2}
+  bold: 1
+  outlineColor: {r: 0.23, g: 0.22, b: 0.133, a: 0.95}
+  outlineWidth: 0

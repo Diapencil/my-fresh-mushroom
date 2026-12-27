@@ -20,7 +20,6 @@ namespace MyFreshMushroom
 
         private readonly List<(ForestAreaState Area, ForestAreaPanel Panel, RectTransform Rect, Vector2 Anchor)> panels
             = new List<(ForestAreaState, ForestAreaPanel, RectTransform, Vector2)>();
-        private readonly KoreanUiFont font = new KoreanUiFont();
         private RectTransform layerRect;
         private CanvasGroup group;
         private ExplorationService exploration;
@@ -41,7 +40,7 @@ namespace MyFreshMushroom
                 {
                     if (!forest.TryGetPanelAnchor(area.Definition, out var anchor)) continue;
                     var panel = Instantiate(panelPrefab, layerRect);
-                    panel.Initialize(area, font, worldInput, panels.Count);
+                    panel.Initialize(area, worldInput, panels.Count);
                     panels.Add((area, panel, (RectTransform)panel.transform, anchor));
                 }
             }
@@ -73,8 +72,6 @@ namespace MyFreshMushroom
                 if (item.Panel != null) item.Panel.ResetMotion();
             exploration = null;
         }
-
-        private void OnDestroy() => font.Dispose();
 
         private void ClickPanel(ForestAreaState area)
         {

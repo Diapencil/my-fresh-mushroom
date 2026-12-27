@@ -1,5 +1,5 @@
 {
     "name": "MyFreshMushroom.PlayModeTests",
-    "references": ["MyFreshMushroom.Runtime", "UnityEngine.UI"],
+    "references": ["MyFreshMushroom.Runtime", "UnityEngine.UI", "Unity.TextMeshPro"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

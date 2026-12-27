@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -14,8 +15,8 @@ namespace MyFreshMushroom
             public GameObject root;
             public Image mushroomIcon;
             public Image spawnIcon;
-            public Text mushroomQuantity;
-            public Text spawnQuantity;
+            public TMP_Text mushroomQuantity;
+            public TMP_Text spawnQuantity;
         }
 
         [SerializeField] private GameManager session;

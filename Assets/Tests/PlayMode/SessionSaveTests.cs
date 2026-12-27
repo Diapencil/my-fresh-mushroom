@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -445,7 +446,7 @@ namespace MyFreshMushroom.Tests
             GameObject.Find("Settings Button").GetComponent<Button>().onClick.Invoke();
             var actions = GameObject.Find("Confirmation Actions").GetComponentsInChildren<Button>();
             Assert.That(actions, Has.Length.EqualTo(1));
-            Assert.That(actions[0].GetComponentInChildren<Text>().text, Is.EqualTo("타이틀로 돌아가기"));
+            Assert.That(actions[0].GetComponentInChildren<TMP_Text>().text, Is.EqualTo("타이틀로 돌아가기"));
             actions[0].onClick.Invoke();
         }
 

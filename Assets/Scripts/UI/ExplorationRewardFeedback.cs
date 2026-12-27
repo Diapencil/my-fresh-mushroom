@@ -1,4 +1,5 @@
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -6,7 +7,7 @@ namespace MyFreshMushroom
 {
     public sealed class ExplorationRewardFeedback : MonoBehaviour
     {
-        [SerializeField] private Text amount;
+        [SerializeField] private TMP_Text amount;
         [SerializeField] private Image icon;
         [SerializeField] private CanvasGroup group;
         [SerializeField, Min(0.01f)] private float duration = 0.9f;

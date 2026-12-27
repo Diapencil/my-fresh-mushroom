@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Linq;
 using NUnit.Framework;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
@@ -28,11 +29,11 @@ namespace MyFreshMushroom.Tests
             var oyster = panel.transform.Find("Oyster");
             var shiitake = panel.transform.Find("Shiitake");
             var background = panel.GetComponent<Image>().rectTransform;
-            var mushrooms = oyster.Find("Mushroom Quantity").GetComponent<Text>();
-            var spawn = oyster.Find("Spawn Quantity").GetComponent<Text>();
+            var mushrooms = oyster.Find("Mushroom Quantity").GetComponent<TMP_Text>();
+            var spawn = oyster.Find("Spawn Quantity").GetComponent<TMP_Text>();
             // Unity's missing references can have a non-null managed wrapper.
             Assert.That(spawn.font != null, Is.True, "The inventory font must resolve to a live Unity object.");
-            Assert.That(spawn.font.HasCharacter('0'), Is.True);
+            Assert.That(spawn.font.HasCharacter('0', true, true), Is.True);
             string id = session.StartingMushroom.Id;
 
             Assert.That(session.IsInitialized, Is.True);
@@ -79,9 +80,21 @@ namespace MyFreshMushroom.Tests
             Assert.That(background.anchoredPosition, Is.EqualTo(originalPosition));
             AssertInventoryIcon(shiitake.Find("Mushroom Icon").GetComponent<Image>(), shiitakeData.Icon);
             AssertInventoryIcon(shiitake.Find("Spawn Icon").GetComponent<Image>(), shiitakeData.SpawnIcon);
-            Assert.That(shiitake.Find("Mushroom Quantity").GetComponent<Text>().text, Is.EqualTo("2"));
-            Assert.That(shiitake.Find("Spawn Quantity").GetComponent<Text>().text, Is.EqualTo("0"));
+            Assert.That(shiitake.Find("Mushroom Quantity").GetComponent<TMP_Text>().text, Is.EqualTo("2"));
+            Assert.That(shiitake.Find("Spawn Quantity").GetComponent<TMP_Text>().text, Is.EqualTo("0"));
             Assert.That(mushrooms.text, Is.EqualTo("3"));
+
+            var button = panel.transform.Find("Button");
+            var buttonData = session.Mushrooms.Single(mushroom => mushroom.Id == "button");
+            Assert.That(button.gameObject.activeSelf, Is.False);
+            Assert.That(session.Inventory.TryAdd(buttonData.Id, ResourceKind.Mushroom, 1), Is.True);
+            Assert.That(session.Progress.TryDiscover(buttonData.Id), Is.True);
+            Assert.That(button.gameObject.activeInHierarchy, Is.True);
+            Assert.That(background.rect.width, Is.EqualTo(272f).Within(0.01f));
+            AssertInventoryIcon(button.Find("Mushroom Icon").GetComponent<Image>(), buttonData.Icon);
+            AssertInventoryIcon(button.Find("Spawn Icon").GetComponent<Image>(), buttonData.SpawnIcon);
+            Assert.That(button.Find("Mushroom Quantity").GetComponent<TMP_Text>().text, Is.EqualTo("1"));
+            Assert.That(button.Find("Spawn Quantity").GetComponent<TMP_Text>().text, Is.EqualTo("0"));
         }
 
         private static void AssertInventoryIcon(Image icon, Sprite sprite)

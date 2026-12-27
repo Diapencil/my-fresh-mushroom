@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -8,7 +9,7 @@ namespace MyFreshMushroom
     public sealed class PopupResourceAmount : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private Image icon;
-        [SerializeField] private Text amount;
+        [SerializeField] private TMP_Text amount;
         [SerializeField] private Color insufficientColor = new Color32(182, 107, 70, 255);
         private string resourceName;
         public event Action<PopupResourceAmount, string> HoverChanged;

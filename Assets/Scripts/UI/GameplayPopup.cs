@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,8 +11,8 @@ namespace MyFreshMushroom
     {
         [SerializeField] private RectTransform backdrop;
         [SerializeField] private RectTransform window;
-        [SerializeField] private Text title;
-        [SerializeField] private Text body;
+        [SerializeField] private TMP_Text title;
+        [SerializeField] private TMP_Text body;
         [SerializeField] private Button close;
         [SerializeField] private RectTransform scrollArea;
         [SerializeField] private RectTransform footer;
@@ -34,7 +35,7 @@ namespace MyFreshMushroom
         public RectTransform Window => window;
         public bool IsOpen => backdrop != null && backdrop.gameObject.activeSelf;
 
-        public bool Initialize(KoreanUiFont font, Action closeAction, Action confirmAction)
+        public bool Initialize(Action closeAction, Action confirmAction)
         {
             if (backdrop == null || window == null || title == null || body == null || close == null
                 || scrollArea == null || footer == null || confirm == null || cancel == null || hint == null)
@@ -47,7 +48,6 @@ namespace MyFreshMushroom
             if (!initialized)
             {
                 defaultWidth = window.rect.width;
-                foreach (var label in GetComponentsInChildren<Text>(true)) font.Apply(label);
                 close.onClick.AddListener(Close);
                 cancel.onClick.AddListener(Close);
                 confirm.onClick.AddListener(Confirm);
@@ -81,8 +81,8 @@ namespace MyFreshMushroom
             ShowText(heading, "");
             confirmationAction = onConfirm;
             confirm.interactable = true;
-            cancel.GetComponentInChildren<Text>(true).text = "취소";
-            confirm.GetComponentInChildren<Text>(true).text = confirmLabel;
+            cancel.GetComponentInChildren<TMP_Text>(true).text = "취소";
+            confirm.GetComponentInChildren<TMP_Text>(true).text = confirmLabel;
             footer.gameObject.SetActive(true);
             SetBodyBottom(confirmationBottomPadding);
         }
@@ -96,7 +96,7 @@ namespace MyFreshMushroom
         public void SetSecondaryAction(string label, Action action, bool interactable)
         {
             hintAction = action;
-            hint.GetComponentInChildren<Text>(true).text = label;
+            hint.GetComponentInChildren<TMP_Text>(true).text = label;
             hint.interactable = interactable;
             hint.gameObject.SetActive(action != null);
         }
@@ -104,7 +104,7 @@ namespace MyFreshMushroom
         public void ShowExitConfirmation(bool hasRemaining, Action onConfirm, Action onHint)
         {
             ShowConfirmation("탐험 종료", "돌아가기(확정)", onConfirm);
-            cancel.GetComponentInChildren<Text>(true).text = "계속 탐색";
+            cancel.GetComponentInChildren<TMP_Text>(true).text = "계속 탐색";
             SetSecondaryAction("힌트 보기", hasRemaining ? onHint : null, true);
         }
 

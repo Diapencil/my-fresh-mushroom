@@ -1,5 +1,7 @@
+using DG.Tweening;
 using System.Text;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -17,9 +19,15 @@ namespace MyFreshMushroom
 
         private enum PopupPage { None, Facility, Area, Restoration, Catalogue, Production, Exploration, ExitExploration, Build, Demolish }
 
-        private readonly KoreanUiFont font = new KoreanUiFont();
         [SerializeField] private RectTransform row;
         [SerializeField] private CanvasGroup actions;
+        [SerializeField, Min(0.01f)] private float actionRiseSeconds = 0.22f;
+        private Tween actionRise;
+        private float restingY;
+        private FacilityState displayedFacility;
+        private ForestAreaState displayedArea;
+        private int visibleButtons;
+        private bool transitionPending;
         [SerializeField] private GameplayPopup popup;
         [SerializeField] private GameplayPopup productionPopup;
         [SerializeField] private FacilityBuildPanel buildPanelPrefab;
@@ -29,7 +37,6 @@ namespace MyFreshMushroom
         private FacilityState selectedFacility;
         [SerializeField] private Button build;
         [SerializeField] private Button catalogue;
-        [SerializeField] private Button harvest;
         [SerializeField] private Button production;
         [SerializeField] private Button restore;
         [SerializeField] private Button information;
@@ -40,7 +47,6 @@ namespace MyFreshMushroom
         private int restorationStage;
         private bool hintRevealed;
 
-        public RectTransform HarvestTarget => harvest != null ? (RectTransform)harvest.transform : null;
         public RectTransform ProductionTarget => production == null ? null
             : page == PopupPage.Production ? productionPopup.Window : (RectTransform)production.transform;
 
@@ -49,7 +55,7 @@ namespace MyFreshMushroom
             if (worldInput == null || session == null || exploration == null
                 || forest == null || facilityPanel == null || productionPanel == null
                 || row == null || actions == null || popup == null || productionPopup == null || buildPanelPrefab == null
-                || build == null || catalogue == null || harvest == null || production == null
+                || build == null || catalogue == null || production == null
                 || restore == null || information == null || moveFacility == null || demolishFacility == null
                 || flipPlacement == null || cancelPlacement == null)
             {
@@ -57,25 +63,24 @@ namespace MyFreshMushroom
                 return;
             }
             if (!session.Initialize()) return;
-            if (!popup.Initialize(font, ClosePopupFromButton, ConfirmRestoration)
-                || !productionPopup.Initialize(font, ClosePopupFromButton, null)) return;
+            if (!popup.Initialize(ClosePopupFromButton, ConfirmRestoration)
+                || !productionPopup.Initialize(ClosePopupFromButton, null)) return;
             if (buildPanel == null)
             {
                 buildPanel = Instantiate(buildPanelPrefab, popup.Window);
-                buildPanel.Initialize(session, font, BeginBuild);
+                buildPanel.Initialize(session, BeginBuild);
             }
-            foreach (var label in row.GetComponentsInChildren<Text>(true)) font.Apply(label);
             build.onClick.AddListener(OpenBuild);
             moveFacility.onClick.AddListener(BeginMove);
             demolishFacility.onClick.AddListener(OpenDemolition);
             flipPlacement.onClick.AddListener(worldInput.FlipPlacement);
             cancelPlacement.onClick.AddListener(worldInput.CancelPlacement);
             catalogue.onClick.AddListener(OpenCatalogue);
-            harvest.onClick.AddListener(HarvestSelected);
             production.onClick.AddListener(OpenProduction);
             restore.onClick.AddListener(OpenRestoration);
             information.onClick.AddListener(OpenInformation);
             bound = true;
+            restingY = row.anchoredPosition.y;
             row.gameObject.SetActive(true);
             forest.Selection.Changed += OnFacilityChanged;
             forest.RestorationPresentationChanged += RefreshActions;
@@ -94,13 +99,19 @@ namespace MyFreshMushroom
         {
             if (!bound) return;
             bound = false;
+            Canvas.preWillRenderCanvases -= UpdateActionTransition;
+            transitionPending = false;
+            actionRise?.Kill();
+            if (row != null) row.anchoredPosition = new Vector2(row.anchoredPosition.x, restingY);
+            displayedFacility = null;
+            displayedArea = null;
+            visibleButtons = 0;
             build.onClick.RemoveListener(OpenBuild);
             moveFacility.onClick.RemoveListener(BeginMove);
             demolishFacility.onClick.RemoveListener(OpenDemolition);
             flipPlacement.onClick.RemoveListener(worldInput.FlipPlacement);
             cancelPlacement.onClick.RemoveListener(worldInput.CancelPlacement);
             catalogue.onClick.RemoveListener(OpenCatalogue);
-            harvest.onClick.RemoveListener(HarvestSelected);
             production.onClick.RemoveListener(OpenProduction);
             restore.onClick.RemoveListener(OpenRestoration);
             information.onClick.RemoveListener(OpenInformation);
@@ -122,10 +133,7 @@ namespace MyFreshMushroom
             if (row != null) row.gameObject.SetActive(false);
         }
 
-        private void OnDestroy() => font.Dispose();
-
         private void OpenCatalogue() => OpenText(PopupPage.Catalogue, "버섯 도감");
-        private void HarvestSelected() => session.Cultivation.TryHarvest(selectedFacility);
 
         private void OnFacilityChanged(FacilityState facility)
         {
@@ -193,8 +201,6 @@ namespace MyFreshMushroom
             moveFacility.gameObject.SetActive(facilitySelected && session.CanMoveFacility(selectedFacility));
             demolishFacility.gameObject.SetActive(facilitySelected && session.CanDemolishFacility(selectedFacility));
             catalogue.gameObject.SetActive(defaultMenu);
-            harvest.gameObject.SetActive(facilitySelected && selectedFacility.Cultivation.Stage == GrowthStage.Ready);
-            harvest.interactable = facilitySelected && session.Cultivation.CanHarvest(selectedFacility);
             production.gameObject.SetActive(facilitySelected && selectedFacility.Definition.Kind == FacilityKind.SpawnWorkbench);
             restore.gameObject.SetActive(areaSelected
                 && area.CompletedRestorationStages < area.Definition.RestorationStages.Count);
@@ -202,12 +208,42 @@ namespace MyFreshMushroom
             var entryArea = exploration.EntryArea;
             exploration.EnterButton.interactable = session.Exploration.CanEnter(entryArea)
                 && exploration.HasEntryMap(entryArea);
-            var enterLabel = exploration.EnterButton.GetComponentInChildren<Text>(true);
+            var enterLabel = exploration.EnterButton.GetComponentInChildren<TMP_Text>(true);
             if (enterLabel != null)
                 enterLabel.text = entryArea != null && entryArea.RemainingCooldownSeconds > 0
                     ? $"탐험가기\n{FormatCooldown(entryArea.RemainingCooldownSeconds)}" : "탐험가기";
             exploration.ReturnButton.gameObject.SetActive(exploring);
             information.gameObject.SetActive(facilitySelected || areaSelected || exploring);
+            RequestActionTransition();
+        }
+
+        private void RequestActionTransition()
+        {
+            // FacilityPanel and this menu can update different buttons during the same selection.
+            if (!bound || transitionPending) return;
+            transitionPending = true;
+            Canvas.preWillRenderCanvases += UpdateActionTransition;
+        }
+
+        private void UpdateActionTransition()
+        {
+            Canvas.preWillRenderCanvases -= UpdateActionTransition;
+            transitionPending = false;
+            int buttons = 0;
+            for (int i = 0; i < row.childCount; i++)
+                if (row.GetChild(i).gameObject.activeSelf) buttons |= 1 << i;
+
+            if (buttons == visibleButtons && ReferenceEquals(displayedFacility, selectedFacility)
+                && ReferenceEquals(displayedArea, worldInput.SelectedArea)) return;
+
+            visibleButtons = buttons;
+            displayedFacility = selectedFacility;
+            displayedArea = worldInput.SelectedArea;
+            actionRise?.Kill();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(row);
+            row.anchoredPosition = new Vector2(row.anchoredPosition.x, -row.rect.height);
+            actionRise = row.DOAnchorPosY(restingY, actionRiseSeconds)
+                .SetEase(Ease.OutBack).SetUpdate(true);
         }
 
         private void OpenBuild()
@@ -306,6 +342,7 @@ namespace MyFreshMushroom
 
         private void RefreshFacilityPopup()
         {
+            RequestActionTransition();
             if (page == PopupPage.Facility) popup.SetText(facilityPanel.Status);
         }
 

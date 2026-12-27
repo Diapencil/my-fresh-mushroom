@@ -1,5 +1,6 @@
 using System;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,8 +9,8 @@ namespace MyFreshMushroom
     public sealed class ForestAreaPanel : MonoBehaviour
     {
         [SerializeField] private Button button;
-        [SerializeField] private Text areaName;
-        [SerializeField] private Text status;
+        [SerializeField] private TMP_Text areaName;
+        [SerializeField] private TMP_Text status;
         [SerializeField] private Image icon;
         [SerializeField] private Sprite lockedIcon;
         [SerializeField] private Sprite availableIcon;
@@ -46,14 +47,12 @@ namespace MyFreshMushroom
         internal float Scale { get; private set; } = 1f;
         internal float OffsetPixels { get; private set; }
 
-        internal void Initialize(ForestAreaState area, KoreanUiFont font, WorldInteractionController input, int index)
+        internal void Initialize(ForestAreaState area, WorldInteractionController input, int index)
         {
             Definition = area.Definition;
             if (!TryGetComponent(out opacity)) opacity = gameObject.AddComponent<CanvasGroup>();
             startDelay = index * staggerSeconds % floatPeriod;
             normalBackgroundColor = button.colors.normalColor;
-            font.Apply(areaName);
-            font.Apply(status);
             areaName.text = area.Definition.DisplayName;
             button.onClick.AddListener(() => input.SelectAreaFromPanel(area));
         }

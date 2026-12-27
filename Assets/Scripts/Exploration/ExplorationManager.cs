@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
@@ -22,7 +23,6 @@ namespace MyFreshMushroom
         [SerializeField, Min(0.1f)] private float maximumZoom = 5.5f;
         [SerializeField, Min(0.01f)] private float zoomSensitivity = 0.2f;
 
-        private readonly KoreanUiFont uiFont = new KoreanUiFont();
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
         private readonly List<ExplorationRewardFeedback> rewardFeedback = new List<ExplorationRewardFeedback>();
         private ExplorationService exploration;
@@ -71,9 +71,7 @@ namespace MyFreshMushroom
             }
             if (!session.Initialize()) return;
             exploration = session.Exploration;
-            foreach (var button in new[] { enterButton, returnButton })
-                uiFont.Apply(button.GetComponentInChildren<Text>(true));
-            var returnLabel = returnButton.GetComponentInChildren<Text>(true);
+            var returnLabel = returnButton.GetComponentInChildren<TMP_Text>(true);
             if (returnLabel != null) returnLabel.text = "돌아가기";
             enterButton.onClick.AddListener(Enter);
             returnButton.onClick.AddListener(Return);
@@ -330,7 +328,5 @@ namespace MyFreshMushroom
             if (session != null && session.Tutorial != null) session.Tutorial.Changed -= Refresh;
             ClearRewardFeedback();
         }
-
-        private void OnDestroy() => uiFont.Dispose();
     }
 }

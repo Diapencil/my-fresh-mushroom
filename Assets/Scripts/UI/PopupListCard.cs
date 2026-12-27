@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,11 +8,10 @@ namespace MyFreshMushroom
     {
         [SerializeField] private Button button;
         [SerializeField] private Image icon;
-        [SerializeField] private Text label;
+        [SerializeField] private TMP_Text label;
         [SerializeField] private GameObject selection;
 
         public Button Button => button;
-        public void ApplyFont(KoreanUiFont font) => font.Apply(label);
 
         public void SetContent(Sprite sprite, string name, bool selected)
         {

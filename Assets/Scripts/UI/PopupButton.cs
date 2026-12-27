@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,7 +16,7 @@ namespace MyFreshMushroom
         {
             base.Awake();
             label = transform.Find("Label")?.GetComponent<Graphic>();
-            if (label == null) label = GetComponentInChildren<Text>(true);
+            if (label == null) label = GetComponentInChildren<TMP_Text>(true);
             if (label == null) return;
 
             // Keep the normal tint editable on the label or icon.

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,15 +16,15 @@ namespace MyFreshMushroom
         [SerializeField] private Sprite selectedRecipeTabSprite;
         [SerializeField] private Image recipeBody;
         [SerializeField] private Sprite joinedRecipeBodySprite;
-        [SerializeField] private Text detailsText;
+        [SerializeField] private TMP_Text detailsText;
         [SerializeField] private GameObject recipeTotals;
         [SerializeField] private Image mushroomIcon;
         [SerializeField] private Image spawnIcon;
-        [SerializeField] private Text mushroomCostText;
-        [SerializeField] private Text spawnOutputText;
-        [SerializeField] private Text ownedText;
-        [SerializeField] private Text countText;
-        [SerializeField] private Text feedbackText;
+        [SerializeField] private TMP_Text mushroomCostText;
+        [SerializeField] private TMP_Text spawnOutputText;
+        [SerializeField] private TMP_Text ownedText;
+        [SerializeField] private TMP_Text countText;
+        [SerializeField] private TMP_Text feedbackText;
         [SerializeField] private Button decreaseButton;
         [SerializeField] private Button increaseButton;
         [SerializeField] private Button produceButton;
@@ -34,7 +35,6 @@ namespace MyFreshMushroom
         private const float FeedbackHoldSeconds = 2.5f;
         private const float FeedbackFadeSeconds = 0.25f;
 
-        private readonly KoreanUiFont uiFont = new KoreanUiFont();
         private readonly List<Button> recipeButtons = new List<Button>();
         private readonly List<SpawnRecipeData> visibleRecipes = new List<SpawnRecipeData>();
         private SpawnRecipeData selectedRecipe;
@@ -67,7 +67,6 @@ namespace MyFreshMushroom
             selection = forest.Selection;
             tutorial = session.Tutorial;
             if (tutorial != null) tutorial.Changed += Refresh;
-            foreach (var label in content.GetComponentsInChildren<Text>(true)) uiFont.Apply(label);
             decreaseButton.onClick.AddListener(Decrease);
             increaseButton.onClick.AddListener(Increase);
             produceButton.onClick.AddListener(Produce);
@@ -119,13 +118,12 @@ namespace MyFreshMushroom
             {
                 if (!production.IsAvailable(recipe)) continue;
                 var button = Instantiate(recipeButtonPrefab, recipeList);
-                var label = button.GetComponentInChildren<Text>(true);
+                var label = button.GetComponentInChildren<TMP_Text>(true);
                 var icon = button.transform.Find("Icon").GetComponent<Image>();
                 var mushroom = recipe.Mushroom;
                 ApplyIcon(icon, mushroom.Icon);
                 label.text = mushroom.DisplayName;
                 label.enabled = mushroom.Icon == null;
-                if (label.enabled) uiFont.Apply(label);
                 button.onClick.AddListener(() => SelectRecipe(recipe));
                 button.gameObject.SetActive(true);
                 recipeButtons.Add(button);
@@ -242,7 +240,5 @@ namespace MyFreshMushroom
             image.sprite = sprite;
             image.gameObject.SetActive(sprite != null);
         }
-
-        private void OnDestroy() => uiFont.Dispose();
     }
 }

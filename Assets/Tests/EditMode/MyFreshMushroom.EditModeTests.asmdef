@@ -1,6 +1,6 @@
 {
     "name": "MyFreshMushroom.EditModeTests",
-    "references": ["MyFreshMushroom.Runtime"],
+    "references": ["MyFreshMushroom.Runtime", "UnityEngine.UI", "Unity.TextMeshPro"],
     "includePlatforms": ["Editor"],
     "optionalUnityReferences": ["TestAssemblies"]
 }

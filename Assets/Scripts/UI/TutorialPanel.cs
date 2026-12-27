@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -7,7 +8,7 @@ namespace MyFreshMushroom
     {
         [SerializeField] private GameManager session;
         [SerializeField] private ForestGridView forest;
-        [SerializeField] private Text guidanceText;
+        [SerializeField] private TMP_Text guidanceText;
         [SerializeField] private GameObject overlayContent;
         [SerializeField] private RectTransform dimLeft;
         [SerializeField] private RectTransform dimRight;
@@ -19,7 +20,6 @@ namespace MyFreshMushroom
         [SerializeField] private Camera worldCamera;
         [SerializeField, Min(0)] private float spotlightPadding = 12;
         private TutorialManager tutorial;
-        private readonly KoreanUiFont uiFont = new KoreanUiFont();
         private readonly Vector3[] corners = new Vector3[4];
         private RectTransform root;
 
@@ -40,11 +40,9 @@ namespace MyFreshMushroom
                 overlayContent.SetActive(false);
                 return;
             }
-            uiFont.Apply(guidanceText);
-            var label = continueButton.GetComponentInChildren<Text>(true);
+            var label = continueButton.GetComponentInChildren<TMP_Text>(true);
             if (label != null)
             {
-                uiFont.Apply(label);
                 label.text = "계속";
             }
             continueButton.onClick.AddListener(ContinueMessage);
@@ -88,10 +86,6 @@ namespace MyFreshMushroom
             {
                 if (tutorial.Step == TutorialStep.FirstInoculation || tutorial.Step == TutorialStep.SecondInoculation)
                     button = facilityPanel.InoculateButtonTransform;
-                else if (tutorial.Step == TutorialStep.WaterSecondCrop)
-                    button = facilityPanel.WaterButtonTransform;
-                else if (tutorial.Step == TutorialStep.FirstHarvest || tutorial.Step == TutorialStep.SecondHarvest)
-                    button = actionMenu.HarvestTarget;
                 else if (tutorial.Step == TutorialStep.FirstSpawnProduction)
                     button = actionMenu.ProductionTarget;
             }
@@ -164,7 +158,5 @@ namespace MyFreshMushroom
                 foreach (var view in forest.Facilities) view.SetTutorialTarget(false);
             }
         }
-
-        private void OnDestroy() => uiFont.Dispose();
     }
 }

@@ -9,8 +9,6 @@ namespace MyFreshMushroom
         [SerializeField] private Button settingsButton;
         [SerializeField] private GameplayPopup popup;
 
-        private readonly KoreanUiFont font = new KoreanUiFont();
-
         private void OnEnable()
         {
             if (session == null || settingsButton == null || popup == null)
@@ -18,8 +16,7 @@ namespace MyFreshMushroom
                 Debug.LogError("SessionSettingsMenu requires its session, settings button and popup.", this);
                 return;
             }
-            if (!session.Initialize() || !popup.Initialize(font, Close, null)) return;
-            font.Apply(settingsButton.GetComponentInChildren<Text>(true));
+            if (!session.Initialize() || !popup.Initialize(Close, null)) return;
             settingsButton.onClick.AddListener(Open);
         }
 
@@ -50,7 +47,5 @@ namespace MyFreshMushroom
             if (settingsButton != null) settingsButton.onClick.RemoveListener(Open);
             if (session != null && session.IsSettingsOpen && popup != null && popup.IsOpen) Close();
         }
-
-        private void OnDestroy() => font.Dispose();
     }
 }
