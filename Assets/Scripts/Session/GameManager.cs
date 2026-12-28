@@ -260,10 +260,28 @@ namespace MyFreshMushroom
                 && Progress.IsDiscovered(definition.SupportedMushroom.Id);
         }
 
+        public int GetConstructionCost(FacilityData definition) =>
+            HasShelfFor(definition.SupportedMushroom) ? definition.ConstructionCost : 0;
+
+        public int GetDemolitionRefund(FacilityState facility) =>
+            HasShelfFor(facility.Definition.SupportedMushroom, facility) ? facility.Definition.ConstructionCost : 0;
+
+        private bool HasShelfFor(MushroomData mushroom, FacilityState excluding = null)
+        {
+            foreach (var facility in forest.Selection.Registered)
+            {
+                if (facility != excluding && facility.Definition.Kind == FacilityKind.CultivationShelf
+                    && facility.Definition.SupportedMushroom == mushroom)
+                    return true;
+            }
+            return false;
+        }
+
         public bool CanAffordFacility(FacilityData definition)
         {
-            return IsFacilityUnlocked(definition) && Inventory.CanAfford(definition.SupportedMushroom.Id,
-                ResourceKind.Mushroom, definition.ConstructionCost);
+            if (!IsFacilityUnlocked(definition)) return false;
+            int cost = GetConstructionCost(definition);
+            return cost == 0 || Inventory.CanAfford(definition.SupportedMushroom.Id, ResourceKind.Mushroom, cost);
         }
 
         public bool CanMoveFacility(FacilityState facility)
@@ -286,17 +304,19 @@ namespace MyFreshMushroom
             facility = null;
             if (!CanPlaceFacility(definition, origin, flipped) || Cultivation.IsProcessingAction) return false;
 
+            int cost = GetConstructionCost(definition);
+            string mushroomId = definition.SupportedMushroom.Id;
             var state = new FacilityState(System.Guid.NewGuid().ToString("N"), definition, origin, flipped);
             forest.AddFacility(state);
             // Publish the inventory change only once the new facility is registered.
-            if (!Inventory.TrySpendSilently(definition.SupportedMushroom.Id, ResourceKind.Mushroom,
-                definition.ConstructionCost))
+            if (cost > 0 && !Inventory.TrySpendSilently(mushroomId, ResourceKind.Mushroom, cost))
             {
                 forest.RemoveFacility(state);
                 return false;
             }
             facility = state;
-            Inventory.NotifyChanged();
+            if (cost > 0) Inventory.NotifyChanged();
+            else FacilityLayoutChanged?.Invoke();
             return true;
         }
 
@@ -312,7 +332,11 @@ namespace MyFreshMushroom
         public bool TryDemolishFacility(FacilityState facility)
         {
             if (!CanDemolishFacility(facility) || Cultivation.IsProcessingAction) return false;
+            int refund = GetDemolitionRefund(facility);
+            if (refund > 0 && !Inventory.TryAddSilently(facility.Definition.SupportedMushroom.Id,
+                ResourceKind.Mushroom, refund)) return false;
             forest.RemoveFacility(facility);
+            if (refund > 0) Inventory.NotifyChanged();
             FacilityLayoutChanged?.Invoke();
             return true;
         }

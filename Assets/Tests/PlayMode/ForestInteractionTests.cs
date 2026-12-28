@@ -35,7 +35,10 @@ namespace MyFreshMushroom.Tests
             var forest = Object.FindFirstObjectByType<ForestGridView>();
             var row = (RectTransform)Object.FindFirstObjectByType<FacilityPanel>().transform;
             var shelf = forest.Facilities.Single(view => view.State.InstanceId == "starting-oyster-shelf").State;
-            var log = forest.Facilities.Single(view => view.State.InstanceId == "starting-shiitake-log").State;
+            var session = Object.FindFirstObjectByType<GameManager>();
+            var definition = session.BuildableFacilities.Single(data => data.SupportedMushroom == session.Exploration.FirstMushroom);
+            session.Progress.TryDiscover(definition.SupportedMushroom.Id);
+            Assert.That(session.TryBuildFacility(definition, new Vector2Int(3, -2), false, out var log), Is.True);
 
             forest.Selection.Select(shelf);
             Canvas.ForceUpdateCanvases();
@@ -71,8 +74,12 @@ namespace MyFreshMushroom.Tests
             yield return null;
             var input = Object.FindFirstObjectByType<WorldInteractionController>();
             var service = Object.FindFirstObjectByType<GameManager>().Cultivation;
-            var view = Object.FindFirstObjectByType<ForestGridView>().Facilities
-                .Single(item => item.State.InstanceId == "starting-oyster-shelf");
+            var forest = Object.FindFirstObjectByType<ForestGridView>();
+            var view = forest.Facilities.Single(item => item.State.InstanceId == "starting-oyster-shelf");
+            var bench = forest.Facilities.Single(item => item.State.InstanceId == "starting-workbench").State;
+            var panel = Object.FindFirstObjectByType<FacilityPanel>();
+            forest.Selection.Select(bench);
+            var originalButtons = panel.GetComponentsInChildren<Button>();
             var water = view.transform.Find("WaterIndicator(Clone)").gameObject;
             var harvest = view.transform.Find("HarvestIndicator(Clone)").gameObject;
             Assert.That(water.transform.Find("Icon").GetComponent<SpriteRenderer>().sprite.name, Is.EqualTo("WaterDrops"));
@@ -87,12 +94,21 @@ namespace MyFreshMushroom.Tests
             ClickFacility(input, view);
             Assert.That(shelf.Cultivation.HasBeenWatered, Is.True);
             Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
+            Assert.That(forest.Selection.Selected, Is.SameAs(bench));
+            CollectionAssert.AreEqual(originalButtons, panel.GetComponentsInChildren<Button>());
+            ClickFacility(input, view);
+            Assert.That(forest.Selection.Selected, Is.SameAs(shelf));
+            var growingButtons = panel.GetComponentsInChildren<Button>();
             service.Tick(shelf.Cultivation.RemainingSeconds);
             Assert.That(water.activeSelf, Is.False);
             Assert.That(harvest.activeSelf, Is.True);
             ClickFacility(input, view);
             Assert.That(shelf.Cultivation.Stage, Is.EqualTo(GrowthStage.Empty));
             Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
+            CollectionAssert.AreEqual(growingButtons, panel.GetComponentsInChildren<Button>());
+            Assert.That(panel.InoculateButtonTransform.gameObject.activeSelf, Is.False);
+            ClickFacility(input, view);
+            Assert.That(panel.InoculateButtonTransform.gameObject.activeSelf, Is.True);
         }
 
         [UnityTest]
@@ -579,8 +595,7 @@ namespace MyFreshMushroom.Tests
             Assert.That(forest.Selection.Selected, Is.Null);
             Assert.That(forest.Facilities.Count, Is.EqualTo(originalCount));
             Assert.That(session.Cultivation.CanHarvest(facility), Is.False);
-            Assert.That(session.Inventory.State.GetAmounts(mushroomId).Mushrooms, Is.Zero);
-            session.Inventory.TryAdd(mushroomId, ResourceKind.Mushroom, definition.ConstructionCost);
+            Assert.That(session.Inventory.State.GetAmounts(mushroomId).Mushrooms, Is.EqualTo(definition.ConstructionCost));
             Assert.That(session.CanPlaceFacility(definition, moveCell, true), Is.True);
         }
 
@@ -886,9 +901,9 @@ namespace MyFreshMushroom.Tests
             var camera = Camera.main;
             Assert.That(forest.Grid.Size, Is.EqualTo(16));
             Assert.That(forest.TileCount, Is.EqualTo(256));
-            Assert.That(forest.Facilities.Count, Is.EqualTo(3));
+            Assert.That(forest.Facilities.Count, Is.EqualTo(2));
             forest.Initialize();
-            Assert.That(forest.Facilities.Count, Is.EqualTo(3));
+            Assert.That(forest.Facilities.Count, Is.EqualTo(2));
             Assert.That(forest.TileCount, Is.EqualTo(256));
             var buttonLabel = panel.InoculateButtonTransform.GetComponentInChildren<TMP_Text>(true);
             Assert.That(buttonLabel.font != null && buttonLabel.font.HasCharacter('M', true, true), Is.True);

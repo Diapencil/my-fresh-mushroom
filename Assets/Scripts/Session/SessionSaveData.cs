@@ -8,7 +8,7 @@ namespace MyFreshMushroom
     [Serializable]
     internal sealed class SessionSaveData
     {
-        internal const int CurrentVersion = 1;
+        internal const int CurrentVersion = 4;
         public int version;
         public string savedAtUtc;
         public InventorySaveEntry[] inventory;
@@ -77,7 +77,7 @@ namespace MyFreshMushroom
             string tutorialShelfId, bool tutorialEnabled, out RestoredSession restored)
         {
             restored = null;
-            if (version != CurrentVersion || !DateTimeOffset.TryParse(savedAtUtc, out _)
+            if (version < 1 || version > CurrentVersion || !DateTimeOffset.TryParse(savedAtUtc, out _)
                 || inventory == null || discoveredMushroomIds == null || facilities == null || areas == null
                 || tutorial == null || journey == null || !Enum.IsDefined(typeof(TutorialStep), tutorial.step)
                 || tutorial.expectedCycle < 0 || tutorial.expectedYield < 0) return false;
@@ -116,6 +116,7 @@ namespace MyFreshMushroom
                         || entry.cycle == 0) return false;
                 }
                 else if (entry.watered || entry.elapsedSeconds != 0) return false;
+                if (definition.Kind == FacilityKind.CultivationShelf && definition.SupportedMushroom == null) return false;
                 var state = new FacilityState(entry.instanceId, definition, new Vector2Int(entry.x, entry.y), entry.flipped);
                 state.Cultivation.Restore(crop, entry.cycle, entry.elapsedSeconds, entry.watered);
                 layout.Add(state);

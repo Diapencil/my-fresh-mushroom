@@ -264,16 +264,12 @@ namespace MyFreshMushroom
 
         private void SelectWorldTarget(FacilityState facility, ForestAreaState area)
         {
+            if (facility != null && (session.Cultivation.TryWater(facility)
+                || session.Cultivation.TryHarvest(facility))) return;
+
             if (area != null) AreaClicked?.Invoke(area);
             forest.Selection.Select(facility);
             SelectArea(area);
-            if (facility == null) return;
-
-            var cultivation = session.Cultivation;
-            if (cultivation.CanWater(facility))
-                cultivation.TryWater(facility);
-            else if (cultivation.CanHarvest(facility))
-                cultivation.TryHarvest(facility);
         }
 
         public bool TrySelectAtScreenPosition(Vector2 position)

@@ -15,6 +15,7 @@ namespace MyFreshMushroom
         private InventoryService inventory;
         private TutorialManager tutorial;
         private bool actionsVisible = true;
+        private bool showInoculation;
         public RectTransform InoculateButtonTransform => (RectTransform)inoculateButton.transform;
         public string Status { get; private set; } = "";
         public event Action StatusChanged;
@@ -36,12 +37,17 @@ namespace MyFreshMushroom
             inventory.Changed += RefreshCurrent;
             selection = forest.Selection;
             selection.Changed += Observe;
+            selection.Reselected += RefreshSelection;
             Observe(selection.Selected);
         }
 
         private void OnDisable()
         {
-            if (selection != null) selection.Changed -= Observe;
+            if (selection != null)
+            {
+                selection.Changed -= Observe;
+                selection.Reselected -= RefreshSelection;
+            }
             if (observedFacility != null) observedFacility.Cultivation.Changed -= RefreshCurrent;
             if (inventory != null) inventory.Changed -= RefreshCurrent;
             if (tutorial != null) tutorial.Changed -= RefreshCurrent;
@@ -57,7 +63,13 @@ namespace MyFreshMushroom
             if (observedFacility != null) observedFacility.Cultivation.Changed -= RefreshCurrent;
             observedFacility = state;
             if (observedFacility != null) observedFacility.Cultivation.Changed += RefreshCurrent;
-            Refresh(state);
+            RefreshSelection();
+        }
+
+        private void RefreshSelection()
+        {
+            showInoculation = observedFacility?.Definition.Kind == FacilityKind.CultivationShelf;
+            RefreshCurrent();
         }
 
         private void RefreshCurrent() => Refresh(observedFacility);
@@ -87,10 +99,10 @@ namespace MyFreshMushroom
 
         private void Refresh(FacilityState state)
         {
-            bool emptyShelf = state != null && state.Definition.Kind == FacilityKind.CultivationShelf
-                && state.Cultivation.Stage == GrowthStage.Empty;
-            inoculateButton.gameObject.SetActive(actionsVisible && emptyShelf);
-            inoculateButton.interactable = emptyShelf && session.Cultivation.CanInoculate(state);
+            // Harvesting an already selected shelf must not reveal the button until the next selection.
+            if (state?.Cultivation.Stage != GrowthStage.Empty) showInoculation = false;
+            inoculateButton.gameObject.SetActive(actionsVisible && showInoculation);
+            inoculateButton.interactable = showInoculation && session.Cultivation.CanInoculate(state);
             Status = Describe(state);
             StatusChanged?.Invoke();
         }

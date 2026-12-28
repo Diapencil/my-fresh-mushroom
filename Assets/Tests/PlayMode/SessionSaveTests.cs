@@ -279,6 +279,46 @@ namespace MyFreshMushroom.Tests
         }
 
         [UnityTest]
+        public IEnumerator ShelfCostAndRefundDependOnSameSpeciesCountAfterReload()
+        {
+            GameManager.TutorialEnabledOverride = false;
+            yield return Reload();
+            var mushroom = Session.Exploration.FirstMushroom;
+            var definition = Session.BuildableFacilities.Single(data => data.SupportedMushroom == mushroom);
+            Assert.That(Forest.Facilities.Count, Is.EqualTo(2));
+            Assert.That(Session.CanAffordFacility(definition), Is.False);
+            Assert.That(Session.Progress.TryDiscover(mushroom.Id), Is.True);
+            Assert.That(Session.TryBuildFacility(definition, StartingShelf.Origin, false, out _), Is.False);
+            var cell = FindPlacement(definition, false);
+            Assert.That(Session.TryBuildFacility(definition, cell, false, out var free), Is.True);
+            Assert.That(Session.TryDemolishFacility(free), Is.True);
+            Assert.That(Session.Inventory.State.GetAmounts(mushroom.Id).Mushrooms, Is.Zero);
+            Assert.That(Session.Saves.Flush(), Is.True);
+            yield return Reload();
+
+            Assert.That(Session.GetConstructionCost(definition), Is.Zero);
+            Assert.That(Session.TryBuildFacility(definition, cell, false, out var rebuilt), Is.True);
+            Assert.That(Session.GetDemolitionRefund(rebuilt), Is.Zero);
+            Assert.That(Session.CanAffordFacility(definition), Is.False);
+            cell = FindPlacement(definition, false);
+            Assert.That(Session.Inventory.TryAdd(mushroom.Id, ResourceKind.Mushroom, definition.ConstructionCost), Is.True);
+            Assert.That(Session.TryBuildFacility(definition, cell, false, out var paid), Is.True);
+            Assert.That(Session.Inventory.State.GetAmounts(mushroom.Id).Mushrooms, Is.Zero);
+            Assert.That(Session.GetDemolitionRefund(rebuilt), Is.EqualTo(definition.ConstructionCost));
+            Assert.That(Session.GetDemolitionRefund(paid), Is.EqualTo(definition.ConstructionCost));
+            Assert.That(Session.GetDemolitionRefund(StartingShelf), Is.Zero);
+            string id = paid.InstanceId;
+            Assert.That(Session.Saves.Flush(), Is.True);
+            yield return Reload();
+
+            var restored = Forest.Facilities.Single(view => view.State.InstanceId == id).State;
+            Assert.That(Session.TryDemolishFacility(restored), Is.True);
+            Assert.That(Session.TryDemolishFacility(restored), Is.False);
+            Assert.That(Session.GetConstructionCost(definition), Is.EqualTo(definition.ConstructionCost));
+            Assert.That(Session.Inventory.State.GetAmounts(mushroom.Id).Mushrooms, Is.EqualTo(definition.ConstructionCost));
+        }
+
+        [UnityTest]
         public IEnumerator ReloadRestoresFacilityRosterAreaUnlockAndTimers()
         {
             GameManager.TutorialEnabledOverride = false;
@@ -291,6 +331,8 @@ namespace MyFreshMushroom.Tests
             Vector2Int moveCell = FindPlacement(definition, true);
             Assert.That(Session.TryMoveFacility(built, moveCell, true), Is.True);
             Assert.That(Session.TryDemolishFacility(StartingShelf), Is.True);
+            Assert.That(Session.GetConstructionCost(definition), Is.EqualTo(definition.ConstructionCost));
+            Assert.That(Session.Inventory.State.GetAmounts(mushroomId).Mushrooms, Is.EqualTo(definition.ConstructionCost));
             var workbench = Forest.Facilities.Single(view => view.State.Definition.Kind == FacilityKind.SpawnWorkbench).State;
             Vector2Int workbenchCell = FindPlacement(workbench.Definition, true);
             Assert.That(Session.TryMoveFacility(workbench, workbenchCell, true), Is.True);
@@ -316,6 +358,8 @@ namespace MyFreshMushroom.Tests
             Assert.That(Forest.Facilities.Count, Is.EqualTo(facilityCount));
             Assert.That(Forest.Facilities.Any(view => view.State.InstanceId == "starting-oyster-shelf"), Is.False);
             var restored = Forest.Facilities.Single(view => view.State.InstanceId == builtId).State;
+            Assert.That(Session.GetConstructionCost(definition), Is.EqualTo(definition.ConstructionCost));
+            Assert.That(Session.GetDemolitionRefund(restored), Is.Zero);
             Assert.That(restored.Origin, Is.EqualTo(moveCell));
             Assert.That(restored.IsFlipped, Is.True);
             var restoredWorkbench = Forest.Facilities.Single(view => view.State.InstanceId == workbenchId).State;
@@ -325,7 +369,9 @@ namespace MyFreshMushroom.Tests
             Assert.That(Session.ForestAreas[area.Definition.Id].IsExplorationUnlocked, Is.True);
             Assert.That(Session.ForestAreas[firstArea.Definition.Id].RemainingCooldownSeconds,
                 Is.InRange(cooldown - 1, cooldown));
-            Assert.That(Session.Inventory.State.GetAmounts(mushroomId).Mushrooms, Is.Zero);
+            Assert.That(Session.TryDemolishFacility(restored), Is.True);
+            Assert.That(Session.Inventory.State.GetAmounts(mushroomId).Mushrooms, Is.EqualTo(definition.ConstructionCost));
+            Assert.That(Session.GetConstructionCost(definition), Is.Zero);
         }
 
         [UnityTest]

@@ -20,7 +20,7 @@ namespace MyFreshMushroom
             icon.sprite = sprite;
             icon.enabled = sprite != null;
             resourceName = displayName;
-            amount.text = owned >= required
+            amount.text = required == 0 ? "무료 설치" : owned >= required
                 ? $"{owned} / {required}"
                 : $"<color=#{ColorUtility.ToHtmlStringRGB(insufficientColor)}>{owned}</color> / {required}";
         }

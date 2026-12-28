@@ -1065,9 +1065,6 @@ MonoBehaviour:
   - instanceId: starting-oyster-shelf
     definition: {fileID: 11400000, guid: 6209184bfb9cfac47893100bf8fd6b10, type: 2}
     origin: {x: -1, y: -1}
-  - instanceId: starting-shiitake-log
-    definition: {fileID: 11400000, guid: 3e3fed2b387d4dd9b0eae87954a85e86, type: 2}
-    origin: {x: 3, y: -2}
   unavailableCells: []
   areas:
   - definition: {fileID: 11400000, guid: 1a1c42340b2ff8ef581a322000000000, type: 2}

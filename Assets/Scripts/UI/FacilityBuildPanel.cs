@@ -108,7 +108,7 @@ namespace MyFreshMushroom
             footprint.text = $"설치 면적  {selected.Footprint.x} × {selected.Footprint.y}";
             facilityName.text = selected.DisplayName;
             description.text = selected.Description;
-            selectedCosts[0] = (selected.SupportedMushroom, selected.ConstructionCost);
+            selectedCosts[0] = (selected.SupportedMushroom, session.GetConstructionCost(selected));
             bool shortOnMaterials = DisplayCosts(selectedCosts);
             warning.text = shortOnMaterials ? "버섯이 부족합니다." : "";
             buildButton.interactable = session.CanManageFacilities && session.CanAffordFacility(selected);

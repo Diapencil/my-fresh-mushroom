@@ -370,7 +370,11 @@ namespace MyFreshMushroom
         private string DescribeDemolition()
         {
             if (selectedFacility == null) return "";
-            string description = $"{selectedFacility.Definition.DisplayName}을(를) 철거할까요?\n설치 비용은 돌려받을 수 없습니다.";
+            string description = $"{selectedFacility.Definition.DisplayName}을(를) 철거할까요?";
+            int refund = session.GetDemolitionRefund(selectedFacility);
+            description += refund == 0
+                ? "\n돌려받는 버섯은 없지만, 다음 설치는 무료입니다."
+                : $"\n{selectedFacility.Definition.SupportedMushroom.DisplayName} {refund}개를 돌려받습니다.";
             if (selectedFacility.Cultivation.Stage != GrowthStage.Empty)
                 description += "\n재배 중인 버섯과 수확물은 사라집니다.";
             return description;
