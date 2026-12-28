@@ -19,6 +19,7 @@ namespace MyFreshMushroom.Tests
         [TestCase("Assets/Prefabs/UI/Elements/PopupResourceAmount.prefab")]
         [TestCase("Assets/Prefabs/UI/Elements/PopupPrimaryButton.prefab")]
         [TestCase("Assets/Prefabs/UI/Elements/RecipeButton.prefab")]
+        [TestCase("Assets/Prefabs/UI/Elements/VolumeControls.prefab")]
         [TestCase("Assets/Prefabs/UI/Elements/ForestAreaPanel.prefab")]
         [TestCase("Assets/Prefabs/UI/Tutorial/TutorialPanel.prefab")]
         public void UiPrefabHasNoMissingScriptsOrBrokenInternalReferences(string path)

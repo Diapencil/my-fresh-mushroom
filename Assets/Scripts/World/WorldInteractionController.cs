@@ -16,9 +16,11 @@ namespace MyFreshMushroom
         private bool ready;
         private bool pressed;
         private bool dragged;
+        private FacilityView hoveredIndicator;
         private Vector2 pressPosition;
         private Vector2 previousPosition;
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        private readonly List<Collider2D> facilityHits = new List<Collider2D>();
         private FacilityData placementDefinition;
         private FacilityState movingFacility;
         private bool placementFlipped;
@@ -51,6 +53,7 @@ namespace MyFreshMushroom
         private void OnDisable()
         {
             if (!ready) return;
+            SetHoveredIndicator(null);
             forest.Selection.Changed -= OnFacilitySelected;
             if (session.Tutorial != null) session.Tutorial.Changed -= OnTutorialChanged;
             ready = pressed = dragged = false;
@@ -75,7 +78,7 @@ namespace MyFreshMushroom
                 CancelPlacement();
                 return;
             }
-            if (session.IsSettingsOpen)
+            if (SceneFade.IsRunning || session.IsSettingsOpen)
             {
                 pressed = dragged = false;
                 return;
@@ -279,18 +282,8 @@ namespace MyFreshMushroom
 
             if (!TryGetWorldPoint(position, out var worldPosition)) return false;
             if (IsPlacingFacility) return TryCompletePlacement(worldPosition);
-            if (session.Tutorial?.IsMessageOpen == true)
-                return TrySelectTutorialFacility(worldPosition);
-
-            FacilityView candidate = null;
-            foreach (var hit in Physics2D.OverlapPointAll(worldPosition))
-            {
-                var view = hit.GetComponent<FacilityView>();
-                if (view == null || view.State == null || view.transform.parent != forest.transform)
-                    continue;
-                if (candidate == null || view.SortingOrder > candidate.SortingOrder)
-                    candidate = view;
-            }
+            var candidate = FindFacilityAt(worldPosition);
+            if (candidate == null && session.Tutorial?.IsMessageOpen == true) return false;
             ForestAreaState selectedArea = null;
             if (candidate == null)
             {
@@ -301,32 +294,69 @@ namespace MyFreshMushroom
             return true;
         }
 
-        private bool TrySelectTutorialFacility(Vector2 worldPosition)
+        private FacilityView FindFacilityAt(Vector2 worldPosition)
+        {
+            if (session.Tutorial?.IsMessageOpen == true) return FindTutorialFacilityAt(worldPosition);
+            var indicator = forest.FindIndicatorAt(worldPosition);
+            if (indicator != null) return indicator;
+
+            var filter = new ContactFilter2D { useTriggers = Physics2D.queriesHitTriggers };
+            filter.SetLayerMask(Physics2D.DefaultRaycastLayers);
+            Physics2D.OverlapPoint(worldPosition, filter, facilityHits);
+            FacilityView candidate = null;
+            foreach (var hit in facilityHits)
+            {
+                if (!hit.TryGetComponent(out FacilityView view) || view.State == null || view.transform.parent != forest.transform)
+                    continue;
+                if (candidate == null || view.SortingOrder > candidate.SortingOrder)
+                    candidate = view;
+            }
+            return candidate;
+        }
+
+        private FacilityView FindTutorialFacilityAt(Vector2 worldPosition)
         {
             var tutorial = session.Tutorial;
             var target = tutorial.GuidanceTarget;
-            if (target == null || tutorial.CanContinueMessage) return false;
+            if (target == null || tutorial.CanContinueMessage) return null;
 
-            foreach (var view in forest.Facilities)
-            {
-                if (!ReferenceEquals(view.State, target) || !view.isActiveAndEnabled) continue;
-                // Match the spotlight: openings in the sprite's physics outline are still within the highlighted shelf.
-                var bounds = view.GetComponent<SpriteRenderer>().bounds;
-                if (worldPosition.x < bounds.min.x || worldPosition.x > bounds.max.x
-                    || worldPosition.y < bounds.min.y || worldPosition.y > bounds.max.y) return false;
-                SelectWorldTarget(target, null);
-                return true;
-            }
-            return false;
+            var view = forest.FindFacilityView(target);
+            if (view == null || !view.isActiveAndEnabled) return null;
+            // Match the spotlight even inside openings in the shelf's physics outline.
+            var bounds = view.GetComponent<SpriteRenderer>().bounds;
+            return view.ContainsIndicator(worldPosition) || bounds.Contains(
+                new Vector3(worldPosition.x, worldPosition.y, bounds.center.z)) ? view : null;
         }
 
-        internal ForestAreaData GetHoveredArea()
+        private void SetHoveredIndicator(FacilityView view)
         {
-            if (!CanSelectForestArea || Mouse.current == null || dragged) return null;
-            Vector2 position = Mouse.current.position.ReadValue();
-            if (!CanPointAtWorld(position))
-                return uiHits.Count > 0 ? uiHits[0].gameObject.GetComponentInParent<ForestAreaPanel>()?.Definition : null;
-            return TryGetWorldPoint(position, out var point) ? forest.FindAreaAt(point) : null;
+            if (hoveredIndicator != null && hoveredIndicator != view) hoveredIndicator.SetIndicatorHovered(false);
+            hoveredIndicator = view;
+            if (view != null) view.SetIndicatorHovered(true);
+        }
+
+        internal ForestAreaData UpdateWorldHover()
+        {
+            FacilityView indicator = null;
+            ForestAreaData area = null;
+            if (ready && isActiveAndEnabled && forest.isActiveAndEnabled && !IsPlacingFacility
+                && !session.IsSettingsOpen && !forest.IsPresentingRestoration && Mouse.current != null && !dragged)
+            {
+                Vector2 position = Mouse.current.position.ReadValue();
+                if (!CanPointAtWorld(position))
+                {
+                    if (CanSelectForestArea && uiHits.Count > 0)
+                        area = uiHits[0].gameObject.GetComponentInParent<ForestAreaPanel>()?.Definition;
+                }
+                else if (TryGetWorldPoint(position, out var point))
+                {
+                    var facility = FindFacilityAt(point);
+                    if (facility != null && facility.HasActiveIndicator) indicator = facility;
+                    if (indicator == null && CanSelectForestArea) area = forest.FindAreaAt(point);
+                }
+            }
+            SetHoveredIndicator(indicator);
+            return area;
         }
 
         private bool CanPointAtWorld(Vector2 position)

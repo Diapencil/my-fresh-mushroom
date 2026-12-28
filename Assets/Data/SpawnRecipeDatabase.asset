@@ -19,3 +19,6 @@ MonoBehaviour:
   - mushroom: {fileID: 11400000, guid: fe429714500746a7bdb3a66f1537d784, type: 2}
     mushroomCost: 2
     spawnOutput: 2
+  - mushroom: {fileID: 11400000, guid: a8b22d03dfc44a9b9bd032596ca35138, type: 2}
+    mushroomCost: 4
+    spawnOutput: 3

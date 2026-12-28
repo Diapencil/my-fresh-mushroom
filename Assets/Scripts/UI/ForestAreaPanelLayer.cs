@@ -130,7 +130,7 @@ namespace MyFreshMushroom
 
         private void PositionPanels()
         {
-            var hovered = worldInput.GetHoveredArea();
+            var hovered = worldInput.UpdateWorldHover();
             float scale = Mathf.Clamp(baseScale * referenceOrthographicSize / worldCamera.orthographicSize,
                 minimumScale, Mathf.Max(minimumScale, maximumScale));
             foreach (var item in panels)

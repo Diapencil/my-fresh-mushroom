@@ -15,6 +15,9 @@ namespace MyFreshMushroom
         private Vector2Int footprint = new Vector2Int(2, 2);
         [SerializeField] private MushroomData supportedMushroom;
         [SerializeField] private Sprite sprite;
+        [SerializeField, Tooltip("선택 사항. 스프라이트 좌하단 (0,0)부터 우상단 (1,1)까지의 물 착지선입니다. 점이 2개 미만이면 외곽선을 사용합니다.")]
+        private Vector2[] wateringSurface;
+        internal Vector2[] WateringSurface => wateringSurface;
         [SerializeField, Min(0)] private int constructionCost;
 
         public string Id => id;

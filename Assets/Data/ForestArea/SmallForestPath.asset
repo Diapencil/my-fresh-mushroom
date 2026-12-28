@@ -21,4 +21,5 @@ MonoBehaviour:
   - {fileID: 100000, guid: 07501727ca588054a83dbdd68894299d, type: 3}
   - {fileID: 100000, guid: 813f3dafb75729d4996986d36c7c058b, type: 3}
   tutorialExplorationMap: {fileID: 11400000, guid: dad4fd88099ee6e44baf453e85d0265f, type: 3}
-  explorationCooldownSeconds: 60
+  explorationCooldownSeconds: 90
+  explorationMusic: {fileID: 8300000, guid: 619e33ee744735940adb5596162f9a21, type: 3}

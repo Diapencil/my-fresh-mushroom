@@ -11,9 +11,11 @@ namespace MyFreshMushroom
         [SerializeField] private Color outlineColor;
         [SerializeField, Range(0, 1)] private float outlineWidth;
 
-        private void Awake()
+        private void Awake() => ApplyOutline(outlineColor, outlineWidth);
+
+        internal void ApplyOutline(Color color, float width)
         {
-            settings.Apply(GetComponent<TextMeshProUGUI>(), bold, outlineColor, outlineWidth);
+            settings.Apply(GetComponent<TextMeshProUGUI>(), bold, color, width);
         }
     }
 }

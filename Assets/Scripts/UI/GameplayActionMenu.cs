@@ -70,15 +70,15 @@ namespace MyFreshMushroom
                 buildPanel = Instantiate(buildPanelPrefab, popup.Window);
                 buildPanel.Initialize(session, BeginBuild);
             }
-            build.onClick.AddListener(OpenBuild);
-            moveFacility.onClick.AddListener(BeginMove);
-            demolishFacility.onClick.AddListener(OpenDemolition);
-            flipPlacement.onClick.AddListener(worldInput.FlipPlacement);
-            cancelPlacement.onClick.AddListener(worldInput.CancelPlacement);
-            catalogue.onClick.AddListener(OpenCatalogue);
-            production.onClick.AddListener(OpenProduction);
-            restore.onClick.AddListener(OpenRestoration);
-            information.onClick.AddListener(OpenInformation);
+            build.AddClickListener(OpenBuild);
+            moveFacility.AddClickListener(BeginMove);
+            demolishFacility.AddClickListener(OpenDemolition);
+            flipPlacement.AddClickListener(worldInput.FlipPlacement);
+            cancelPlacement.AddClickListener(worldInput.CancelPlacement);
+            catalogue.AddClickListener(OpenCatalogue);
+            production.AddClickListener(OpenProduction);
+            restore.AddClickListener(OpenRestoration);
+            information.AddClickListener(OpenInformation);
             bound = true;
             restingY = row.anchoredPosition.y;
             row.gameObject.SetActive(true);
@@ -106,15 +106,15 @@ namespace MyFreshMushroom
             displayedFacility = null;
             displayedArea = null;
             visibleButtons = 0;
-            build.onClick.RemoveListener(OpenBuild);
-            moveFacility.onClick.RemoveListener(BeginMove);
-            demolishFacility.onClick.RemoveListener(OpenDemolition);
-            flipPlacement.onClick.RemoveListener(worldInput.FlipPlacement);
-            cancelPlacement.onClick.RemoveListener(worldInput.CancelPlacement);
-            catalogue.onClick.RemoveListener(OpenCatalogue);
-            production.onClick.RemoveListener(OpenProduction);
-            restore.onClick.RemoveListener(OpenRestoration);
-            information.onClick.RemoveListener(OpenInformation);
+            build.RemoveClickListener(OpenBuild);
+            moveFacility.RemoveClickListener(BeginMove);
+            demolishFacility.RemoveClickListener(OpenDemolition);
+            flipPlacement.RemoveClickListener(worldInput.FlipPlacement);
+            cancelPlacement.RemoveClickListener(worldInput.CancelPlacement);
+            catalogue.RemoveClickListener(OpenCatalogue);
+            production.RemoveClickListener(OpenProduction);
+            restore.RemoveClickListener(OpenRestoration);
+            information.RemoveClickListener(OpenInformation);
             forest.Selection.Changed -= OnFacilityChanged;
             forest.RestorationPresentationChanged -= RefreshActions;
             worldInput.AreaSelectionChanged -= OnContextChanged;
@@ -210,8 +210,7 @@ namespace MyFreshMushroom
                 && exploration.HasEntryMap(entryArea);
             var enterLabel = exploration.EnterButton.GetComponentInChildren<TMP_Text>(true);
             if (enterLabel != null)
-                enterLabel.text = entryArea != null && entryArea.RemainingCooldownSeconds > 0
-                    ? $"탐험가기\n{FormatCooldown(entryArea.RemainingCooldownSeconds)}" : "탐험가기";
+                enterLabel.text = "탐험가기";
             exploration.ReturnButton.gameObject.SetActive(exploring);
             information.gameObject.SetActive(facilitySelected || areaSelected || exploring);
             RequestActionTransition();
@@ -398,11 +397,15 @@ namespace MyFreshMushroom
             if (area.IsExplorationUnlocked && area.RemainingCooldownSeconds > 0)
                 access = $"재탐험 대기 · {FormatCooldown(area.RemainingCooldownSeconds)}";
             var species = new Dictionary<string, MushroomData>();
+            var maps = new List<ExplorationMap>();
+            int stages = area.Definition.RestorationStages.Count;
+            bool showSpawnCounts = area.IsExplorationUnlocked && area.CompletedRestorationStages >= stages;
             if (area.Definition == session.Exploration.FirstArea)
                 species.Add(session.Exploration.MushroomId, session.Exploration.FirstMushroom);
             foreach (var prefab in area.Definition.ExplorationMapPrefabs ?? System.Array.Empty<GameObject>())
             {
                 if (prefab == null || !prefab.TryGetComponent<ExplorationMap>(out var map) || map.Collectibles == null) continue;
+                maps.Add(map);
                 foreach (var target in map.Collectibles)
                     if (target?.Mushroom != null && !string.IsNullOrWhiteSpace(target.Mushroom.Id))
                         species[target.Mushroom.Id] = target.Mushroom;
@@ -414,9 +417,21 @@ namespace MyFreshMushroom
                 bool known = session.Progress.IsDiscovered(mushroom.Id);
                 if (known) discovered++;
                 names.AppendLine().Append(known ? mushroom.DisplayName : "?");
+                if (!showSpawnCounts || maps.Count == 0) continue;
+
+                int min = int.MaxValue, max = 0;
+                foreach (var map in maps)
+                {
+                    int count = map.GetSpawnCount(mushroom);
+                    min = Mathf.Min(min, count);
+                    max = Mathf.Max(max, count);
+                }
+                names.Append("  ").Append(min);
+                if (min != max) names.Append('~').Append(max);
+                names.Append("개");
             }
-            string progress = $"발견 {discovered}/{species.Count}{names}";
-            int stages = area.Definition.RestorationStages.Count;
+            string heading = showSpawnCounts && maps.Count > 0 ? "\n탐험 1회당 출현 개수" : "";
+            string progress = $"발견 {discovered}/{species.Count}{heading}{names}";
             string restoration = stages > 0 ? $"\n복원 {area.CompletedRestorationStages}/{stages}" : "";
             return $"{area.Definition.DisplayName}\n\n{access}{restoration}\n{progress}";
         }

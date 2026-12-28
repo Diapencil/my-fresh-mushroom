@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 
 namespace MyFreshMushroom
@@ -8,14 +9,22 @@ namespace MyFreshMushroom
     {
         [SerializeField] private GameObject waterIndicatorPrefab;
         [SerializeField] private GameObject harvestIndicatorPrefab;
-        private GameObject waterIndicator;
-        private GameObject harvestIndicator;
+        private SpriteRenderer waterIndicator;
+        private SpriteRenderer harvestIndicator;
+        private SpriteRenderer activeIndicator;
+        private Tween indicatorFloat;
+        private Tween indicatorScale;
+        private bool indicatorHovered;
+        private float indicatorAnchor;
+        private const float FloatAmplitude = 0.05f;
+        private const float CenterSeconds = 0.15f;
         private CultivationService cultivation;
         private TutorialManager tutorial;
         public FacilityState State { get; private set; }
         public int SortingOrder => GetComponent<SpriteRenderer>().sortingOrder;
         private LineRenderer outline;
         private SpriteRenderer growthOverlay;
+        private Tween harvestAnimation;
         private GrowthStage displayedStage;
         private bool selected;
         private bool tutorialTarget;
@@ -44,24 +53,110 @@ namespace MyFreshMushroom
         {
             if (State.Definition.Kind != FacilityKind.CultivationShelf || cultivation != null) return;
             cultivation = service;
+            cultivation.Watered += OnWatered;
+            cultivation.Harvested += OnHarvested;
             tutorial = rules;
-            Vector3 anchor = Vector3.up * GetComponent<SpriteRenderer>().sprite.bounds.max.y;
-            waterIndicator = Instantiate(waterIndicatorPrefab, transform);
-            harvestIndicator = Instantiate(harvestIndicatorPrefab, transform);
-            waterIndicator.transform.localPosition = harvestIndicator.transform.localPosition = anchor;
+            indicatorAnchor = GetComponent<SpriteRenderer>().sprite.bounds.max.y;
+            waterIndicator = Instantiate(waterIndicatorPrefab, transform).GetComponent<SpriteRenderer>();
+            harvestIndicator = Instantiate(harvestIndicatorPrefab, transform).GetComponent<SpriteRenderer>();
+            waterIndicator.gameObject.SetActive(false);
+            harvestIndicator.gameObject.SetActive(false);
             State.Cultivation.Changed += RefreshIndicator;
             if (tutorial != null) tutorial.Changed += RefreshIndicator;
             RefreshIndicator();
         }
 
+        private void OnWatered(FacilityState facility)
+        {
+            if (facility == State && isActiveAndEnabled && TryGetComponent(out WateringEffect effect))
+                effect.Play(State.Definition.WateringSurface);
+        }
+
+        private void OnHarvested(HarvestResult result)
+        {
+            if (result.Facility != State || !isActiveAndEnabled) return;
+            harvestAnimation?.Kill();
+            harvestAnimation = HarvestEffect.Play(GetComponent<SpriteRenderer>(), State.Definition.SupportedMushroom,
+                result.Quantity, GetComponentInParent<ForestGridView>());
+        }
+
         private void RefreshIndicator()
         {
-            waterIndicator.SetActive(cultivation.CanWater(State));
-            harvestIndicator.SetActive(cultivation.CanHarvest(State));
+            if (!isActiveAndEnabled) return;
+            var next = cultivation.CanWater(State) ? waterIndicator
+                : cultivation.CanHarvest(State) ? harvestIndicator : null;
+            if (next == activeIndicator) return;
+
+            var previous = activeIndicator;
+            activeIndicator = next;
+            indicatorHovered = false;
+            indicatorFloat?.Kill();
+            indicatorScale?.Kill();
+            var crop = State.Cultivation;
+            if (next == null && ((previous == waterIndicator && crop.HasBeenWatered)
+                || (previous == harvestIndicator && crop.Stage == GrowthStage.Empty)))
+            {
+                indicatorScale = DOTween.Sequence().SetUpdate(true)
+                    .Append(previous.transform.DOScale(1.12f, 0.08f).SetEase(Ease.OutQuad))
+                    .Append(previous.transform.DOScale(0f, 0.16f).SetEase(Ease.InQuad))
+                    .OnComplete(() => previous.gameObject.SetActive(false));
+                return;
+            }
+
+            waterIndicator.gameObject.SetActive(next == waterIndicator);
+            harvestIndicator.gameObject.SetActive(next == harvestIndicator);
+            if (next == null) return;
+            next.transform.localScale = Vector3.one;
+            StartIndicatorFloat();
+        }
+
+        private void StartIndicatorFloat()
+        {
+            var target = activeIndicator.transform;
+            const float period = 3.5f;
+            target.localPosition = Vector3.up * (indicatorAnchor - FloatAmplitude);
+            indicatorFloat = target.DOLocalMoveY(indicatorAnchor + FloatAmplitude, period * 0.5f)
+                .SetEase(Ease.InOutSine).SetLoops(-1, LoopType.Yoyo).SetUpdate(true);
+            indicatorFloat.Goto(period * 0.25f, true);
+        }
+
+        internal bool HasActiveIndicator => activeIndicator != null;
+
+        internal bool ContainsIndicator(Vector2 point)
+        {
+            if (activeIndicator == null) return false;
+            var bounds = activeIndicator.bounds;
+            // Keep the initial hit valid while the bubble moves back to its anchor.
+            if (indicatorHovered)
+            {
+                bounds.center += transform.TransformVector(Vector3.up * (indicatorAnchor - activeIndicator.transform.localPosition.y));
+                bounds.Expand(Vector3.up * (2f * FloatAmplitude * Mathf.Abs(transform.lossyScale.y)));
+            }
+            return bounds.Contains(new Vector3(point.x, point.y, bounds.center.z));
+        }
+
+        internal void SetIndicatorHovered(bool hovered)
+        {
+            if (activeIndicator == null || indicatorHovered == hovered) return;
+            indicatorHovered = hovered;
+            indicatorFloat?.Kill();
+            indicatorScale?.Kill();
+            var target = activeIndicator.transform;
+            bool needsCenter = !Mathf.Approximately(target.localPosition.y, indicatorAnchor);
+            if (needsCenter)
+            {
+                indicatorFloat = target.DOLocalMoveY(indicatorAnchor, CenterSeconds).SetEase(Ease.OutQuad).SetUpdate(true);
+                if (!hovered) indicatorFloat.OnComplete(StartIndicatorFloat);
+            }
+            else if (!hovered) StartIndicatorFloat();
+            indicatorScale = target.DOScale(hovered ? 1.03f : 1f, 0.2f)
+                .SetEase(Ease.OutQuad).SetUpdate(true);
+            if (hovered && needsCenter) indicatorScale.SetDelay(CenterSeconds);
         }
 
         internal void RefreshPlacement(ForestGrid grid)
         {
+            harvestAnimation?.Kill();
             Vector2 origin = State.Origin;
             Vector2 size = State.Footprint;
             Vector2 centre = grid.GridToWorld(origin + size * 0.5f);
@@ -141,9 +236,26 @@ namespace MyFreshMushroom
             growthOverlay.enabled = growthOverlay.sprite != null;
         }
 
+        private void OnEnable()
+        {
+            if (cultivation != null) RefreshIndicator();
+        }
+
+        private void OnDisable()
+        {
+            harvestAnimation?.Kill();
+            indicatorFloat?.Kill();
+            indicatorScale?.Kill();
+            activeIndicator = null;
+            if (waterIndicator != null) waterIndicator.gameObject.SetActive(false);
+            if (harvestIndicator != null) harvestIndicator.gameObject.SetActive(false);
+        }
+
         private void OnDestroy()
         {
             if (tutorial != null) tutorial.Changed -= RefreshIndicator;
+            if (cultivation != null) cultivation.Watered -= OnWatered;
+            if (cultivation != null) cultivation.Harvested -= OnHarvested;
             if (State == null) return;
             State.Cultivation.Changed -= RefreshGrowth;
             State.Cultivation.Changed -= RefreshIndicator;

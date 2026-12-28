@@ -119,6 +119,17 @@ namespace MyFreshMushroom
             return true;
         }
 
+        internal int GetSpawnCount(MushroomData mushroom)
+        {
+            int positions = 0;
+            foreach (var item in collectibles)
+                if (item?.Mushroom == mushroom) positions++;
+
+            foreach (var entry in spawnCounts ?? Array.Empty<SpawnCount>())
+                if (entry?.Mushroom == mushroom) return Mathf.Min(positions, entry.Count);
+            return positions;
+        }
+
         private bool TryChooseSpawnPositions(out HashSet<string> spawnedIds)
         {
             spawnedIds = new HashSet<string>();

@@ -13,6 +13,7 @@ namespace MyFreshMushroom
         [SerializeField] private RestorationStage[] restorationStages = Array.Empty<RestorationStage>();
         [SerializeField] private GameObject[] explorationMapPrefabs = Array.Empty<GameObject>();
         [SerializeField] private ExplorationMap tutorialExplorationMap;
+        [SerializeField] private AudioClip explorationMusic;
         [SerializeField, Min(0)] private float explorationCooldownSeconds = 60;
 
         public string Id => id;
@@ -21,6 +22,7 @@ namespace MyFreshMushroom
         public IReadOnlyList<RestorationStage> RestorationStages => restorationStages;
         public IReadOnlyList<GameObject> ExplorationMapPrefabs => explorationMapPrefabs;
         internal ExplorationMap TutorialExplorationMap => tutorialExplorationMap;
+        internal AudioClip ExplorationMusic => explorationMusic;
         public float ExplorationCooldownSeconds => explorationCooldownSeconds;
 
         public bool HasExplorationMaps

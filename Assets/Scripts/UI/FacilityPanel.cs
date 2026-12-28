@@ -32,7 +32,7 @@ namespace MyFreshMushroom
             inventory = session.Inventory;
             tutorial = session.Tutorial;
             if (tutorial != null) tutorial.Changed += RefreshCurrent;
-            inoculateButton.onClick.AddListener(InoculateSelected);
+            inoculateButton.AddClickListener(InoculateSelected);
             ConfigureButtonLabel();
             inventory.Changed += RefreshCurrent;
             selection = forest.Selection;
@@ -52,7 +52,7 @@ namespace MyFreshMushroom
             if (inventory != null) inventory.Changed -= RefreshCurrent;
             if (tutorial != null) tutorial.Changed -= RefreshCurrent;
             tutorial = null;
-            if (inoculateButton != null) inoculateButton.onClick.RemoveListener(InoculateSelected);
+            if (inoculateButton != null) inoculateButton.RemoveClickListener(InoculateSelected);
             inventory = null;
             observedFacility = null;
             selection = null;

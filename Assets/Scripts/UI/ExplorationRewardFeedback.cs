@@ -29,9 +29,16 @@ namespace MyFreshMushroom
             icon.sprite = sprite;
             group.alpha = 1f;
             UpdatePosition(0f);
+            foreach (var binding in GetComponentsInChildren<UIFontBinding>())
+            {
+                binding.ApplyOutline(new Color32(72, 41, 22, 255), 0.4f);
+                binding.GetComponent<TMP_Text>().color = new Color32(255, 249, 212, 255);
+            }
+            transform.localScale = Vector3.one * 0.8f;
             animationTween = DOTween.Sequence()
                 .SetUpdate(UpdateType.Late, true)
                 .Append(DOVirtual.Float(0f, riseDistance, duration, UpdatePosition).SetEase(Ease.OutCubic))
+                .Insert(0f, transform.DOScale(1.24f, 0.2f).SetEase(Ease.OutBack, 2f))
                 .Insert(duration * fadeStart, group.DOFade(0f, duration * (1f - fadeStart))
                     .SetEase((time, length, _, _) => Mathf.SmoothStep(0f, 1f, time / length)))
                 .OnComplete(() => Destroy(gameObject));

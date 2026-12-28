@@ -91,8 +91,11 @@ namespace MyFreshMushroom.Tests
             service.Tick(shelf.Cultivation.SecondsUntilWatering);
             Assert.That(water.activeSelf, Is.True);
             Assert.That(harvest.activeSelf, Is.False);
-            ClickFacility(input, view);
+            var waterCenter = water.GetComponent<SpriteRenderer>().bounds.center;
+            Assert.That(input.TrySelectAtScreenPosition(Camera.main.WorldToScreenPoint(waterCenter)), Is.True);
             Assert.That(shelf.Cultivation.HasBeenWatered, Is.True);
+            Assert.That(water.activeSelf, Is.True);
+            yield return new WaitForSecondsRealtime(0.4f);
             Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
             Assert.That(forest.Selection.Selected, Is.SameAs(bench));
             CollectionAssert.AreEqual(originalButtons, panel.GetComponentsInChildren<Button>());
@@ -102,8 +105,11 @@ namespace MyFreshMushroom.Tests
             service.Tick(shelf.Cultivation.RemainingSeconds);
             Assert.That(water.activeSelf, Is.False);
             Assert.That(harvest.activeSelf, Is.True);
-            ClickFacility(input, view);
+            var harvestCenter = harvest.GetComponent<SpriteRenderer>().bounds.center;
+            Assert.That(input.TrySelectAtScreenPosition(Camera.main.WorldToScreenPoint(harvestCenter)), Is.True);
             Assert.That(shelf.Cultivation.Stage, Is.EqualTo(GrowthStage.Empty));
+            Assert.That(harvest.activeSelf, Is.True);
+            yield return new WaitForSecondsRealtime(0.4f);
             Assert.That(water.activeSelf || harvest.activeSelf, Is.False);
             CollectionAssert.AreEqual(growingButtons, panel.GetComponentsInChildren<Button>());
             Assert.That(panel.InoculateButtonTransform.gameObject.activeSelf, Is.False);
@@ -318,10 +324,12 @@ namespace MyFreshMushroom.Tests
 
             var exploration = Object.FindFirstObjectByType<ExplorationManager>();
             exploration.Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(session.Exploration.IsExploring, Is.True);
             Assert.That(layer.GetComponent<CanvasGroup>().alpha, Is.Zero);
             session.Exploration.RequestLeave();
             exploration.ConfirmReturn();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(layer.GetComponent<CanvasGroup>().alpha, Is.EqualTo(1f));
             Assert.That(icon.sprite.name, Is.EqualTo("Clock"));
             Assert.That(label.text, Does.StartWith("재탐험 "));
@@ -367,6 +375,7 @@ namespace MyFreshMushroom.Tests
             camera.aspect = 2f;
             worldInput.SelectAreaFromPanel(session.ForestAreas[session.Exploration.FirstArea.Id]);
             manager.Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(session.Exploration.IsExploring, Is.True);
 
             var map = Object.FindFirstObjectByType<ExplorationMap>();
@@ -408,6 +417,7 @@ namespace MyFreshMushroom.Tests
                 Object.Destroy(sprite);
                 Object.Destroy(texture);
             }
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
         }
 
         [UnityTest]
@@ -421,6 +431,7 @@ namespace MyFreshMushroom.Tests
             var worldInput = Object.FindFirstObjectByType<WorldInteractionController>();
             worldInput.SelectAreaFromPanel(session.ForestAreas[session.Exploration.FirstArea.Id]);
             manager.Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             var map = Object.FindFirstObjectByType<ExplorationMap>();
             Assert.That(map, Is.Not.Null);
 
@@ -779,6 +790,9 @@ namespace MyFreshMushroom.Tests
             }
             var buttonParent = exploration.EnterButton.transform.parent;
             exploration.EnterButton.onClick.Invoke();
+            Assert.That(SceneFade.IsRunning, Is.True);
+            Assert.That(session.Exploration.IsExploring, Is.False);
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(session.Exploration.IsExploring, Is.True);
             session.Tutorial?.ContinueMessage();
             exploration.ReturnButton.onClick.Invoke();
@@ -789,6 +803,9 @@ namespace MyFreshMushroom.Tests
             Assert.That(session.Exploration.IsExploring, Is.True);
             exploration.ReturnButton.onClick.Invoke();
             GameObject.Find("Confirm Action").GetComponent<Button>().onClick.Invoke();
+            Assert.That(SceneFade.IsRunning, Is.True);
+            Assert.That(session.Exploration.IsExploring, Is.True);
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(session.Exploration.IsExploring, Is.False);
             Assert.That(forest.gameObject.activeInHierarchy, Is.True);
             Assert.That(exploration.EnterButton.transform.parent, Is.SameAs(buttonParent));

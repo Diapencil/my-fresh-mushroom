@@ -503,7 +503,7 @@ Transform:
   m_GameObject: {fileID: 444125066}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -17.97, y: 18.09, z: 0}
+  m_LocalPosition: {x: -19.4, y: 18.77, z: 0}
   m_LocalScale: {x: 0.2759, y: 0.2759, z: 0.2759}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -676,7 +676,7 @@ Camera:
   far clip plane: 1000
   field of view: 34
   orthographic: 1
-  orthographic size: 5.3
+  orthographic size: 9
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -721,6 +721,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.ForestCamera
   forest: {fileID: 1208591388}
   panBackground: {fileID: 1500001002}
+  useSceneCameraOnStart: 1
   margin: 0.9
   minimumZoom: 3
   zoomSensitivity: 0.2
@@ -1058,13 +1059,15 @@ MonoBehaviour:
   groundTileOutlineColor: {r: 0.2509804, g: 0.2509804, b: 0.2509804, a: 1}
   showGroundTiles: 0
   facilityPrefab: {fileID: 6811255733789222873, guid: d9e64d5cb5981824ca278a36c023a17b, type: 3}
+  rewardCanvas: {fileID: 1000202}
+  harvestFeedbackPrefab: {fileID: 7300003, guid: 5a59933fa3a2c02408a30dc9b1e2139f, type: 3}
   initialFacilities:
   - instanceId: starting-workbench
     definition: {fileID: 11400000, guid: 791b8dc309de3164bbac8c347eeff78f, type: 2}
-    origin: {x: -5, y: 5}
+    origin: {x: 6, y: -4}
   - instanceId: starting-oyster-shelf
     definition: {fileID: 11400000, guid: 6209184bfb9cfac47893100bf8fd6b10, type: 2}
-    origin: {x: -1, y: -1}
+    origin: {x: 1, y: -1}
   unavailableCells: []
   areas:
   - definition: {fileID: 11400000, guid: 1a1c42340b2ff8ef581a322000000000, type: 2}
@@ -1169,6 +1172,7 @@ MonoBehaviour:
   showCooldownAsMinutesAndSeconds: 0
   row: {fileID: 1832879000}
   actions: {fileID: 9199232087221843024}
+  actionRiseSeconds: 0.22
   popup: {fileID: 4557272595128895242}
   productionPopup: {fileID: 3847226110869512476}
   buildPanelPrefab: {fileID: 40004, guid: 89dec18c6fc0419983c740ac8c738771, type: 3}
@@ -1266,12 +1270,12 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10002
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: faeba733ccd5628459ac2b8f6cc06f2e, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 779220ed9b5429949babb3aa847f9fb2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 67.63158, y: 64.42833}
+  m_Size: {x: 67.73684, y: 64.31579}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -1292,7 +1296,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1500001011
 Transform:
   m_ObjectHideFlags: 0
@@ -1357,7 +1361,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10001
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 0cecf1c667104b04fb9f870908b31d27, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 981705acebbfffd4297239d7f4c42c2b, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -1383,7 +1387,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1500001021
 Transform:
   m_ObjectHideFlags: 0
@@ -1448,7 +1452,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10001
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: d448c55b18ab34045abf8a3edabeb90c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c2c9bd3b932032f469e2c7e055db5fc2, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

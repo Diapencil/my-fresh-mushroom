@@ -216,6 +216,7 @@ namespace MyFreshMushroom.Tests
 
             Session.Tutorial.ContinueMessage();
             Object.FindFirstObjectByType<ExplorationManager>().Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(Session.Exploration.IsExploring, Is.True);
             Session.Tutorial.ContinueMessage();
             var target = Object.FindFirstObjectByType<ExplorationMap>().Targets.First(entry =>
@@ -246,16 +247,19 @@ namespace MyFreshMushroom.Tests
             var manager = Object.FindFirstObjectByType<ExplorationManager>();
             var area = Session.ForestAreas[Session.Exploration.FirstArea.Id];
             manager.Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo("first-forest"));
             Session.Tutorial.ContinueMessage();
             Assert.That(Session.Tutorial.Step, Is.EqualTo(TutorialStep.FindFirstMushroom));
 
             Assert.That(Session.Exploration.RequestLeave(), Is.True);
             manager.ConfirmReturn();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Session.Exploration.Tick(area.Definition.ExplorationCooldownSeconds);
             Assert.That(manager.EntryArea, Is.SameAs(area));
             Assert.That(manager.EnterButton.interactable, Is.True);
             manager.Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo("first-forest"));
             Assert.That(Session.Saves.Flush(), Is.True);
             yield return Reload();
@@ -272,9 +276,11 @@ namespace MyFreshMushroom.Tests
             area = Session.ForestAreas[Session.Exploration.FirstArea.Id];
             Assert.That(Session.Exploration.RequestLeave(), Is.True);
             manager.ConfirmReturn();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Session.Exploration.Tick(area.Definition.ExplorationCooldownSeconds);
             Object.FindFirstObjectByType<WorldInteractionController>().SelectAreaFromPanel(area);
             manager.Enter();
+            yield return new WaitUntil(() => !SceneFade.IsRunning);
             Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo("small-forest-path"));
         }
 
@@ -411,7 +417,9 @@ namespace MyFreshMushroom.Tests
             Assert.That(TitleButton("Continue").interactable, Is.False);
             TitleButton("Settings").onClick.Invoke();
             Assert.That(GameObject.Find("Popup Backdrop"), Is.Not.Null);
-            GameObject.Find("Cancel Confirmation").GetComponent<Button>().onClick.Invoke();
+            Assert.That(GameObject.Find("Cancel Confirmation"), Is.Null);
+            GameObject.Find("Close Popup").GetComponent<Button>().onClick.Invoke();
+            Assert.That(GameObject.Find("Popup Backdrop"), Is.Null);
             TitleButton("New Game").onClick.Invoke();
 
             Assert.That(SceneFade.IsRunning, Is.True);

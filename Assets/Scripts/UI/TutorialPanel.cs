@@ -45,7 +45,7 @@ namespace MyFreshMushroom
             {
                 label.text = "계속";
             }
-            continueButton.onClick.AddListener(ContinueMessage);
+            continueButton.AddClickListener(ContinueMessage);
             tutorial.Changed += Refresh;
             forest.Selection.Changed += OnSelectionChanged;
             Refresh();
@@ -149,7 +149,7 @@ namespace MyFreshMushroom
         private void OnDisable()
         {
             if (tutorial != null) tutorial.Changed -= Refresh;
-            if (continueButton != null) continueButton.onClick.RemoveListener(ContinueMessage);
+            if (continueButton != null) continueButton.RemoveClickListener(ContinueMessage);
             if (overlayContent != null) overlayContent.SetActive(false);
             tutorial = null;
             if (forest != null)

@@ -31,6 +31,7 @@ namespace MyFreshMushroom
         private bool initialized;
         private float defaultWidth;
         private RectTransform visibleContent;
+        private VolumeControls volumeControls;
 
         public RectTransform Window => window;
         public bool IsOpen => backdrop != null && backdrop.gameObject.activeSelf;
@@ -48,10 +49,10 @@ namespace MyFreshMushroom
             if (!initialized)
             {
                 defaultWidth = window.rect.width;
-                close.onClick.AddListener(Close);
-                cancel.onClick.AddListener(Close);
-                confirm.onClick.AddListener(Confirm);
-                hint.onClick.AddListener(ShowHint);
+                close.AddClickListener(Close);
+                cancel.AddClickListener(Close);
+                confirm.AddClickListener(Confirm);
+                hint.AddClickListener(ShowHint);
                 initialized = true;
             }
             Hide();
@@ -70,6 +71,20 @@ namespace MyFreshMushroom
         }
 
         public void SetText(string description) => body.text = description;
+
+        internal void ShowAudioSettings(VolumeControls prefab)
+        {
+            ShowText("설정", "");
+            ShowVolumeControls(prefab);
+        }
+
+        internal void ShowVolumeControls(VolumeControls prefab)
+        {
+            if (prefab == null || AudioManager.Instance == null) return;
+            if (volumeControls == null) volumeControls = Instantiate(prefab, window);
+            visibleContent = (RectTransform)volumeControls.transform;
+            visibleContent.gameObject.SetActive(true);
+        }
 
         public void ShowConfirmation(string heading)
         {
@@ -175,10 +190,10 @@ namespace MyFreshMushroom
 
         private void OnDestroy()
         {
-            if (close != null) close.onClick.RemoveListener(Close);
-            if (cancel != null) cancel.onClick.RemoveListener(Close);
-            if (confirm != null) confirm.onClick.RemoveListener(Confirm);
-            if (hint != null) hint.onClick.RemoveListener(ShowHint);
+            if (close != null) close.RemoveClickListener(Close);
+            if (cancel != null) cancel.RemoveClickListener(Close);
+            if (confirm != null) confirm.RemoveClickListener(Confirm);
+            if (hint != null) hint.RemoveClickListener(ShowHint);
         }
     }
 }

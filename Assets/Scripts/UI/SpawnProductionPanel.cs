@@ -67,9 +67,9 @@ namespace MyFreshMushroom
             selection = forest.Selection;
             tutorial = session.Tutorial;
             if (tutorial != null) tutorial.Changed += Refresh;
-            decreaseButton.onClick.AddListener(Decrease);
-            increaseButton.onClick.AddListener(Increase);
-            produceButton.onClick.AddListener(Produce);
+            decreaseButton.AddClickListener(Decrease);
+            increaseButton.AddClickListener(Increase);
+            produceButton.AddClickListener(Produce);
             inventory.Changed += Refresh;
             selection.Changed += OnSelectionChanged;
             OnSelectionChanged(selection.Selected);
@@ -82,9 +82,9 @@ namespace MyFreshMushroom
             if (selection != null) selection.Changed -= OnSelectionChanged;
             if (tutorial != null) tutorial.Changed -= Refresh;
             tutorial = null;
-            if (decreaseButton != null) decreaseButton.onClick.RemoveListener(Decrease);
-            if (increaseButton != null) increaseButton.onClick.RemoveListener(Increase);
-            if (produceButton != null) produceButton.onClick.RemoveListener(Produce);
+            if (decreaseButton != null) decreaseButton.RemoveClickListener(Decrease);
+            if (increaseButton != null) increaseButton.RemoveClickListener(Increase);
+            if (produceButton != null) produceButton.RemoveClickListener(Produce);
             if (content != null) content.SetActive(false);
             inventory = null;
             selection = null;
@@ -124,7 +124,7 @@ namespace MyFreshMushroom
                 ApplyIcon(icon, mushroom.Icon);
                 label.text = mushroom.DisplayName;
                 label.enabled = mushroom.Icon == null;
-                button.onClick.AddListener(() => SelectRecipe(recipe));
+                button.AddClickListener(() => SelectRecipe(recipe));
                 button.gameObject.SetActive(true);
                 recipeButtons.Add(button);
                 visibleRecipes.Add(recipe);

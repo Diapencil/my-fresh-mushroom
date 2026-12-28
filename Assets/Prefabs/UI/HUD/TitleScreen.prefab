@@ -57,6 +57,7 @@ MonoBehaviour:
   settings: {fileID: 224}
   quit: {fileID: 234}
   popup: {fileID: 8619080949446893940}
+  volumeControls: {fileID: 102, guid: 7aa2da2655c542bb8fc004e1a62ef141, type: 3}
 --- !u!1 &110
 GameObject:
   m_ObjectHideFlags: 0

@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 161480455764804115}
   - component: {fileID: 7759013959005931492}
   - component: {fileID: 6811255733789222873}
+  - component: {fileID: 8230599271615096372}
   m_Layer: 0
   m_Name: Facility
   m_TagString: Untagged
@@ -264,3 +265,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.FacilityView
   waterIndicatorPrefab: {fileID: 100001, guid: 6e3a254bfe32486a967bf25047951d13, type: 3}
   harvestIndicatorPrefab: {fileID: 100001, guid: e72f83663fcc4354a9924f21e3a353a2, type: 3}
+--- !u!114 &8230599271615096372
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6070531984043740132}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 686cd4438d05488a89c93ef068bc6881, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: MyFreshMushroom.Runtime::MyFreshMushroom.WateringEffect
+  raindrop: {fileID: 21300000, guid: a5571b31883a4d7da745ade468cfabb7, type: 3}
+  dropCount: 19
+  dropsPerColumn: 3
+  sweepDuration: 0.5
+  maxGapRatio: 0.06
+  fallDuration: 0.28
+  splashDuration: 0.18
+  dropSize: 0.16
+  fallHeight: 0.85

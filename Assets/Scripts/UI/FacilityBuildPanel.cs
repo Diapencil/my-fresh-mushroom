@@ -40,7 +40,7 @@ namespace MyFreshMushroom
             session = game;
             beginBuild = onBuild;
             warning.color = costCardPrefab.InsufficientColor;
-            buildButton.onClick.AddListener(Build);
+            buildButton.AddClickListener(Build);
             detailScroll.onValueChanged.AddListener(_ => HideCostTooltip());
         }
 
@@ -65,7 +65,7 @@ namespace MyFreshMushroom
             {
                 int index = cards.Count;
                 var card = Instantiate(cardPrefab, list.content);
-                card.Button.onClick.AddListener(() => Select(index));
+                card.Button.AddClickListener(() => Select(index));
                 cards.Add(card);
             }
 

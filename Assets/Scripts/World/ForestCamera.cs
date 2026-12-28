@@ -9,6 +9,8 @@ namespace MyFreshMushroom
     {
         [SerializeField] private ForestGridView forest;
         [SerializeField] private SpriteRenderer panBackground;
+        [Tooltip("Start with the scene camera's position and orthographic size, within the forest camera limits.")]
+        [SerializeField] private bool useSceneCameraOnStart;
         [SerializeField, Min(0)] private float margin = 0.9f;
         [SerializeField, Min(0.1f)] private float minimumZoom = 1.5f;
         [SerializeField, Min(0.01f)] private float zoomSensitivity = 0.2f;
@@ -23,13 +25,30 @@ namespace MyFreshMushroom
         private void OnEnable()
         {
             targetCamera = GetComponent<Camera>();
-            if (maximumZoom <= 0) ShowWholeMap();
+            if (maximumZoom <= 0) ApplyStartView();
         }
 
         // A single aspect check is needed to keep the map visible when Game view is resized.
         private void LateUpdate()
         {
-            if (targetCamera.aspect != previousAspect) UpdateZoomLimit();
+            if (maximumZoom <= 0) ApplyStartView();
+            else if (targetCamera.aspect != previousAspect) UpdateZoomLimit();
+        }
+
+        private void ApplyStartView()
+        {
+            if (!useSceneCameraOnStart)
+            {
+                ShowWholeMap();
+                return;
+            }
+
+            Vector3 position = transform.position;
+            float size = targetCamera.orthographicSize;
+            UpdateZoomLimit();
+            if (maximumZoom <= 0) return;
+            targetCamera.orthographicSize = ClampZoom(size);
+            transform.position = ClampToPanBounds(position);
         }
 
         private void OnDisable() => FinishFocus();

@@ -95,6 +95,7 @@ MonoBehaviour:
   session: {fileID: 0}
   settingsButton: {fileID: 610000010}
   popup: {fileID: 610000022}
+  volumeControls: {fileID: 102, guid: 7aa2da2655c542bb8fc004e1a62ef141, type: 3}
 --- !u!1 &610000006
 GameObject:
   m_ObjectHideFlags: 0

@@ -94,6 +94,7 @@ MonoBehaviour:
   cover: {fileID: 203}
   coverSeconds: 0.2
   revealSeconds: 0.4
+  explorationFadeSeconds: 0.3
 --- !u!1 &200
 GameObject:
   m_ObjectHideFlags: 0

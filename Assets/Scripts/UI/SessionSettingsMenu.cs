@@ -8,6 +8,7 @@ namespace MyFreshMushroom
         [SerializeField] private GameManager session;
         [SerializeField] private Button settingsButton;
         [SerializeField] private GameplayPopup popup;
+        [SerializeField] private VolumeControls volumeControls;
 
         private void OnEnable()
         {
@@ -17,13 +18,14 @@ namespace MyFreshMushroom
                 return;
             }
             if (!session.Initialize() || !popup.Initialize(Close, null)) return;
-            settingsButton.onClick.AddListener(Open);
+            settingsButton.AddClickListener(Open);
         }
 
         private void Open()
         {
             session.IsSettingsOpen = true;
             popup.ShowSingleAction("설정", "타이틀로 돌아가기", ReturnToTitle);
+            popup.ShowVolumeControls(volumeControls);
         }
 
         private void ReturnToTitle()
@@ -44,7 +46,7 @@ namespace MyFreshMushroom
 
         private void OnDisable()
         {
-            if (settingsButton != null) settingsButton.onClick.RemoveListener(Open);
+            if (settingsButton != null) settingsButton.RemoveClickListener(Open);
             if (session != null && session.IsSettingsOpen && popup != null && popup.IsOpen) Close();
         }
     }

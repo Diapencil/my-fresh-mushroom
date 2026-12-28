@@ -54,7 +54,7 @@ namespace MyFreshMushroom
             startDelay = index * staggerSeconds % floatPeriod;
             normalBackgroundColor = button.colors.normalColor;
             areaName.text = area.Definition.DisplayName;
-            button.onClick.AddListener(() => input.SelectAreaFromPanel(area));
+            button.AddClickListener(() => input.SelectAreaFromPanel(area));
         }
 
         internal void UpdateMotion(bool hover, bool available)

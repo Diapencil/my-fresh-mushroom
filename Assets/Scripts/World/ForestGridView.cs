@@ -35,6 +35,8 @@ namespace MyFreshMushroom
         [SerializeField] private Color groundTileOutlineColor = new Color32(64, 64, 64, 255);
         [SerializeField] private bool showGroundTiles;
         [SerializeField] private FacilityView facilityPrefab;
+        [SerializeField] private Canvas rewardCanvas;
+        [SerializeField] private ExplorationRewardFeedback harvestFeedbackPrefab;
         [SerializeField] private InitialFacility[] initialFacilities;
         [SerializeField] private Vector2Int[] unavailableCells = Array.Empty<Vector2Int>();
         [SerializeField] private AreaPlacement[] areas = Array.Empty<AreaPlacement>();
@@ -207,6 +209,23 @@ namespace MyFreshMushroom
             return true;
         }
 
+        private Texture2D sporeTexture;
+        internal Texture2D SporeTexture => sporeTexture != null ? sporeTexture :
+            (sporeTexture = HarvestEffect.CreateSporeTexture());
+
+        private void OnDestroy()
+        {
+            if (sporeTexture != null) Destroy(sporeTexture);
+        }
+
+        internal void ShowHarvestAmount(Vector3 position, int quantity, Sprite icon)
+        {
+            if (rewardCanvas == null || harvestFeedbackPrefab == null || forestCamera == null) return;
+            var feedback = Instantiate(harvestFeedbackPrefab, rewardCanvas.transform);
+            feedback.transform.SetAsFirstSibling();
+            feedback.Play(rewardCanvas, forestCamera.GetComponent<Camera>(), position, quantity, icon);
+        }
+
         internal void AddFacility(FacilityState state)
         {
             var view = Instantiate(facilityPrefab, transform);
@@ -344,7 +363,11 @@ namespace MyFreshMushroom
             if (placement?.appearance != null && placement.appliedPrefab != GetAppearancePrefab(pendingArea, placement))
             {
                 pendingGround = AnimateAppearance(placement, GetAppearancePrefab(pendingArea, placement), ShowRestoredForest);
-                if (pendingGround != null) return;
+                if (pendingGround != null)
+                {
+                    AudioManager.PlayRestore();
+                    return;
+                }
             }
             ShowRestoredForest();
         }
@@ -461,12 +484,17 @@ namespace MyFreshMushroom
                 if (previewArea != null && previewArea != area) EndPreview();
                 if (previewArea == null) originalPrefab = area.appliedPrefab;
                 previewArea = area;
+                if (AudioManager.Instance != null) AudioManager.Instance.StopRestorePreview();
                 if (previewEffect != null) previewEffect.FinishImmediately();
                 ReplaceAppearance(area, complete ? restored : area.initialAppearancePrefab);
                 if (animate)
                 {
                     previewEffect = AnimateAppearance(area, restored, () => previewEffect = null);
-                    if (previewEffect != null) StartCoroutine(RunPreview(previewEffect));
+                    if (previewEffect != null)
+                    {
+                        if (AudioManager.Instance != null) AudioManager.Instance.PlayRestorePreview();
+                        StartCoroutine(RunPreview(previewEffect));
+                    }
                 }
                 return;
             }
@@ -488,6 +516,7 @@ namespace MyFreshMushroom
         private void EndPreview()
         {
             if (previewArea == null) return;
+            if (AudioManager.Instance != null) AudioManager.Instance.StopRestorePreview();
             if (previewEffect != null) previewEffect.FinishImmediately();
             if (previewArea.appearanceRoot != null) ReplaceAppearance(previewArea, originalPrefab);
             previewArea = null;
@@ -516,6 +545,25 @@ namespace MyFreshMushroom
             var placement = FindPlacement(definition);
             localAnchor = placement != null ? placement.centre + placement.panelOffset : default;
             return placement != null;
+        }
+
+        internal FacilityView FindFacilityView(FacilityState state)
+        {
+            foreach (var view in facilities)
+                if (view.State == state) return view;
+            return null;
+        }
+
+        internal FacilityView FindIndicatorAt(Vector2 point)
+        {
+            FacilityView candidate = null;
+            foreach (var view in facilities)
+            {
+                if (!view.ContainsIndicator(point)) continue;
+                if (candidate == null || view.SortingOrder > candidate.SortingOrder)
+                    candidate = view;
+            }
+            return candidate;
         }
 
         public ForestAreaData FindAreaAt(Vector2 worldPosition)

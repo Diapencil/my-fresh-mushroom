@@ -73,8 +73,8 @@ namespace MyFreshMushroom
             exploration = session.Exploration;
             var returnLabel = returnButton.GetComponentInChildren<TMP_Text>(true);
             if (returnLabel != null) returnLabel.text = "돌아가기";
-            enterButton.onClick.AddListener(Enter);
-            returnButton.onClick.AddListener(Return);
+            enterButton.AddClickListener(Enter);
+            returnButton.AddClickListener(Return);
             exploration.Changed += Refresh;
             exploration.TargetCollected += OnTargetCollected;
             if (session.Tutorial != null) session.Tutorial.Changed += Refresh;
@@ -92,7 +92,7 @@ namespace MyFreshMushroom
 
         public void Enter()
         {
-            if (exploration == null || activeMap != null || forest.IsPresentingRestoration) return;
+            if (SceneFade.IsRunning || exploration == null || activeMap != null || forest.IsPresentingRestoration) return;
             var area = EntryArea;
             if (!exploration.CanEnter(area)) return;
             var mapPrefab = GetTutorialMap(area);
@@ -103,7 +103,10 @@ namespace MyFreshMushroom
                 return;
             }
 
-            OpenMap(area, mapPrefab, null);
+            SceneFade.ChangeExplorationMap(() =>
+            {
+                if (this != null && isActiveAndEnabled) OpenMap(area, mapPrefab, null);
+            });
         }
 
         private bool OpenMap(ForestAreaState area, ExplorationMap mapPrefab, JourneySaveData journey)
@@ -150,7 +153,11 @@ namespace MyFreshMushroom
 
         internal void ConfirmReturn()
         {
-            if (exploration?.TryConfirmLeave() == true) ExitExploration();
+            if (exploration?.IsExitConfirmationOpen != true) return;
+            SceneFade.ChangeExplorationMap(() =>
+            {
+                if (this != null && isActiveAndEnabled && exploration.TryConfirmLeave()) ExitExploration();
+            });
         }
 
         private void ExitExploration()
@@ -238,7 +245,7 @@ namespace MyFreshMushroom
                 ClampCamera();
             }
             if (Mouse.current == null) return;
-            if (session.IsSettingsOpen || session.IsGameplayPaused || exploration.IsExitConfirmationOpen)
+            if (SceneFade.IsRunning || session.IsSettingsOpen || session.IsGameplayPaused || exploration.IsExitConfirmationOpen)
             {
                 pressed = dragged = false;
                 return;
@@ -321,8 +328,8 @@ namespace MyFreshMushroom
 
         private void OnDisable()
         {
-            if (enterButton != null) enterButton.onClick.RemoveListener(Enter);
-            if (returnButton != null) returnButton.onClick.RemoveListener(Return);
+            if (enterButton != null) enterButton.RemoveClickListener(Enter);
+            if (returnButton != null) returnButton.RemoveClickListener(Return);
             if (exploration != null) exploration.Changed -= Refresh;
             if (exploration != null) exploration.TargetCollected -= OnTargetCollected;
             if (session != null && session.Tutorial != null) session.Tutorial.Changed -= Refresh;

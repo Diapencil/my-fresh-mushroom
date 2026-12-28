@@ -1,0 +1,57 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &100
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 101}
+  - component: {fileID: 102}
+  m_Layer: 0
+  m_Name: AudioManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &101
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6601f7e6fb02499dabe02eedb24fbfb9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  click: {fileID: 8300000, guid: 00a3b82e561073c41b31e6ef9f9ce0b7, type: 3}
+  clickGain: 1.5
+  inoculate: {fileID: 8300000, guid: c3c7989ebd9563a4cb33983534929db4, type: 3}
+  watering: {fileID: 8300000, guid: 6b582e9df862a23428bce0ca9dd5f2f5, type: 3}
+  harvest: {fileID: 8300000, guid: 421ce6c0796e9084782d6af2ce1b9420, type: 3}
+  pick: {fileID: 8300000, guid: e3fd45621de590a4c8b14dedc37da504, type: 3}
+  discovery: {fileID: 8300000, guid: bbea0e253a509fa48a9896f9d5469031, type: 3}
+  restore: {fileID: 8300000, guid: dd40b70404e5b584ab5cabc4ca445409, type: 3}
+  restoreGain: 3
+  mainForestMusic: {fileID: 8300000, guid: 1234224113f42f74b805f8a08d6cf2b1, type: 3}
+  musicFadeInSeconds: 0.1

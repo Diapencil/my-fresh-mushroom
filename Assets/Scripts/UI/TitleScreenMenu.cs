@@ -15,6 +15,7 @@ namespace MyFreshMushroom
         [SerializeField] private Button settings;
         [SerializeField] private Button quit;
         [SerializeField] private GameplayPopup popup;
+        [SerializeField] private VolumeControls volumeControls;
 
         private Button lastSelected;
         private bool leaving;
@@ -22,10 +23,10 @@ namespace MyFreshMushroom
         private void Start()
         {
             popup.Initialize(ClosePopup, null);
-            newGame.onClick.AddListener(ConfirmNewGame);
-            continueGame.onClick.AddListener(ContinueGame);
-            settings.onClick.AddListener(OpenSettings);
-            quit.onClick.AddListener(Quit);
+            newGame.AddClickListener(ConfirmNewGame);
+            continueGame.AddClickListener(ContinueGame);
+            settings.AddClickListener(OpenSettings);
+            quit.AddClickListener(Quit);
             continueGame.interactable = SaveManager.HasSaveFiles();
 
             lastSelected = newGame;
@@ -73,13 +74,7 @@ namespace MyFreshMushroom
             if (leaving) return;
             lastSelected = settings;
             menu.SetActive(false);
-            bool fullscreen = Screen.fullScreen;
-            popup.ShowConfirmation("설정", fullscreen ? "창 모드로 전환" : "전체 화면으로 전환", () =>
-            {
-                Screen.fullScreen = !fullscreen;
-                ClosePopup();
-            });
-            popup.SetText(fullscreen ? "화면 모드   전체 화면" : "화면 모드   창 모드");
+            popup.ShowAudioSettings(volumeControls);
         }
 
         private void ClosePopup()
@@ -101,10 +96,10 @@ namespace MyFreshMushroom
 
         private void OnDestroy()
         {
-            newGame.onClick.RemoveListener(ConfirmNewGame);
-            continueGame.onClick.RemoveListener(ContinueGame);
-            settings.onClick.RemoveListener(OpenSettings);
-            quit.onClick.RemoveListener(Quit);
+            newGame.RemoveClickListener(ConfirmNewGame);
+            continueGame.RemoveClickListener(ContinueGame);
+            settings.RemoveClickListener(OpenSettings);
+            quit.RemoveClickListener(Quit);
         }
     }
 }
