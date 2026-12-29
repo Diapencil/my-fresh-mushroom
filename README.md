@@ -10,7 +10,7 @@
 
 ![My Fresh Mushroom Gameplay](Docs/Images/Mushroom-Gameplay.gif)
 
-플레이 영상 보기 (YouTube) · [Windows 버전 다운로드](https://github.com/Diapencil/my-fresh-mushroom/releases)
+[플레이 영상 보기 (YouTube)](https://youtu.be/ImmgEiOJx6s) · [Windows 버전 다운로드](https://github.com/Diapencil/my-fresh-mushroom/releases)
 
 > 현재 개발 중인 프로젝트로, 공개된 빌드에서는 주요 게임 시스템과 일부 콘텐츠를 체험할 수 있습니다.
 
