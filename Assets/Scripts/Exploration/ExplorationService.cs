@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace MyFreshMushroom
 {
@@ -58,6 +59,32 @@ namespace MyFreshMushroom
             && (actionRules == null || actionRules.AllowsEnteringExploration()
                 && (IsCollected || area.Definition == FirstArea));
 
+        internal bool TryChooseExplorationMap(ForestAreaState area, out ExplorationMap selected)
+        {
+            selected = null;
+            var definition = area.Definition;
+            if (!definition.HasExplorationMaps) return false;
+            var prefabs = definition.ExplorationMapPrefabs;
+            var visited = area.VisitedMapIds;
+            bool cycleComplete = visited.Count == prefabs.Count;
+            var candidates = new List<ExplorationMap>(prefabs.Count);
+            var ids = new HashSet<string>();
+            foreach (var prefab in prefabs)
+            {
+                if (!prefab.TryGetComponent<ExplorationMap>(out var map) || string.IsNullOrWhiteSpace(map.SaveId)
+                    || map.SaveId == definition.TutorialExplorationMap?.SaveId || !ids.Add(map.SaveId)) return false;
+                if (cycleComplete)
+                {
+                    if (prefabs.Count > 1 && map.SaveId == visited[visited.Count - 1]) continue;
+                }
+                else if (visited.Contains(map.SaveId)) continue;
+                candidates.Add(map);
+            }
+            if (candidates.Count == 0) return false;
+            selected = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+            return true;
+        }
+
         public bool TryEnter(ForestAreaState area, IReadOnlyList<ExplorationTarget> mapTargets) =>
             TryEnter(area, mapTargets, null);
 
@@ -91,6 +118,7 @@ namespace MyFreshMushroom
             if (previousTargets != null) collectedTargets.UnionWith(previousTargets);
             ActiveArea = area;
             ActiveMapId = mapId;
+            if (previousTargets == null) area.RecordMapVisit(mapId);
             if (previousTargets == null && area.Definition == FirstArea) Entered?.Invoke();
             Changed?.Invoke();
             JourneyChanged?.Invoke();
@@ -126,6 +154,22 @@ namespace MyFreshMushroom
             if (displayChanged) CooldownChanged?.Invoke();
             if (advanced) TimeAdvanced?.Invoke();
         }
+
+#if UNITY_EDITOR
+        internal void ResetCooldownsForEditor()
+        {
+            bool changed = false;
+            foreach (var area in areas.Values)
+            {
+                if (area.RemainingCooldownSeconds <= 0) continue;
+                area.RemainingCooldownSeconds = 0;
+                changed = true;
+            }
+            if (!changed) return;
+            CooldownChanged?.Invoke();
+            TimeAdvanced?.Invoke();
+        }
+#endif
 
         public bool RequestLeave()
         {

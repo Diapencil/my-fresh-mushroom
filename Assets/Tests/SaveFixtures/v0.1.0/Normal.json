@@ -1,0 +1,88 @@
+{
+    "version": 4,
+    "savedAtUtc": "2027-01-02T11:28:10.8631820Z",
+    "inventory": [
+        {
+            "mushroomId": "oyster",
+            "mushrooms": 37,
+            "spawn": 0
+        },
+        {
+            "mushroomId": "shiitake",
+            "mushrooms": 2,
+            "spawn": 0
+        },
+        {
+            "mushroomId": "button",
+            "mushrooms": 0,
+            "spawn": 0
+        }
+    ],
+    "discoveredMushroomIds": [
+        "oyster",
+        "shiitake"
+    ],
+    "firstExplorationCollected": true,
+    "facilities": [
+        {
+            "instanceId": "starting-workbench",
+            "definitionId": "spawn-workbench",
+            "x": 6,
+            "y": -4,
+            "flipped": false,
+            "cropMushroomId": "",
+            "cycle": 0,
+            "elapsedSeconds": 0.0,
+            "watered": false
+        },
+        {
+            "instanceId": "starting-oyster-shelf",
+            "definitionId": "oyster-shelf",
+            "x": 5,
+            "y": 6,
+            "flipped": false,
+            "cropMushroomId": "oyster",
+            "cycle": 3,
+            "elapsedSeconds": 40.46944990567863,
+            "watered": true
+        },
+        {
+            "instanceId": "5f401bf384b242cfb27a6970b6589763",
+            "definitionId": "shiitake-log",
+            "x": -8,
+            "y": -8,
+            "flipped": false,
+            "cropMushroomId": "shiitake",
+            "cycle": 2,
+            "elapsedSeconds": 38.136933378875259,
+            "watered": false
+        }
+    ],
+    "areas": [
+        {
+            "areaId": "small-forest-path",
+            "restorationStages": 0,
+            "remainingCooldownSeconds": 62.49277020804584
+        },
+        {
+            "areaId": "stump-forest",
+            "restorationStages": 1,
+            "remainingCooldownSeconds": 0.0
+        }
+    ],
+    "tutorial": {
+        "step": 0,
+        "messageOpen": false,
+        "waterMessageShown": false,
+        "harvestMessageShown": false,
+        "expectedCycle": 0,
+        "expectedYield": 0
+    },
+    "journey": {
+        "active": false,
+        "areaId": "",
+        "mapId": "",
+        "spawnedTargetIds": [],
+        "collectedTargetIds": []
+    }
+}

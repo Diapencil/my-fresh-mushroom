@@ -1,0 +1,100 @@
+{
+    "version": 4,
+    "savedAtUtc": "2027-01-02T11:22:05.4846188Z",
+    "inventory": [
+        {
+            "mushroomId": "oyster",
+            "mushrooms": 120,
+            "spawn": 1
+        },
+        {
+            "mushroomId": "shiitake",
+            "mushrooms": 36,
+            "spawn": 1
+        },
+        {
+            "mushroomId": "button",
+            "mushrooms": 6,
+            "spawn": 0
+        }
+    ],
+    "discoveredMushroomIds": [
+        "oyster",
+        "shiitake",
+        "button"
+    ],
+    "firstExplorationCollected": true,
+    "facilities": [
+        {
+            "instanceId": "starting-workbench",
+            "definitionId": "spawn-workbench",
+            "x": 6,
+            "y": -4,
+            "flipped": false,
+            "cropMushroomId": "",
+            "cycle": 0,
+            "elapsedSeconds": 0.0,
+            "watered": false
+        },
+        {
+            "instanceId": "starting-oyster-shelf",
+            "definitionId": "oyster-shelf",
+            "x": 1,
+            "y": -1,
+            "flipped": false,
+            "cropMushroomId": "oyster",
+            "cycle": 5,
+            "elapsedSeconds": 60.0,
+            "watered": true
+        },
+        {
+            "instanceId": "a58d51d208d14c4397b9a174d8eb1c62",
+            "definitionId": "shiitake-log",
+            "x": -3,
+            "y": -1,
+            "flipped": false,
+            "cropMushroomId": "shiitake",
+            "cycle": 3,
+            "elapsedSeconds": 90.0,
+            "watered": true
+        }
+    ],
+    "areas": [
+        {
+            "areaId": "small-forest-path",
+            "restorationStages": 0,
+            "remainingCooldownSeconds": 30.720342623069884
+        },
+        {
+            "areaId": "stump-forest",
+            "restorationStages": 1,
+            "remainingCooldownSeconds": 0.0
+        }
+    ],
+    "tutorial": {
+        "step": 0,
+        "messageOpen": false,
+        "waterMessageShown": false,
+        "harvestMessageShown": false,
+        "expectedCycle": 0,
+        "expectedYield": 0
+    },
+    "journey": {
+        "active": true,
+        "areaId": "stump-forest",
+        "mapId": "stump-forest-meadow",
+        "spawnedTargetIds": [
+            "button-left",
+            "button-downleft",
+            "shiitake-centerright",
+            "shiitake-upleft",
+            "shiitake-up",
+            "oyster-centerleft"
+        ],
+        "collectedTargetIds": [
+            "oyster-centerleft",
+            "button-left",
+            "shiitake-upleft"
+        ]
+    }
+}

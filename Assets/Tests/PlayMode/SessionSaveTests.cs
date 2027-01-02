@@ -44,6 +44,111 @@ namespace MyFreshMushroom.Tests
         }
 
 #if UNITY_EDITOR
+        private const string FixtureRoot = "Assets/Tests/SaveFixtures";
+
+        private static IEnumerable<string> ReleaseSaves()
+        {
+            var paths = Directory.Exists(FixtureRoot)
+                ? Directory.GetFiles(FixtureRoot, "*.json", SearchOption.AllDirectories)
+                : System.Array.Empty<string>();
+            // Keep a failing test visible if the fixtures were accidentally omitted.
+            if (paths.Length == 0) yield return "";
+            foreach (string path in paths.OrderBy(p => p, System.StringComparer.Ordinal))
+                yield return path.Substring(FixtureRoot.Length + 1).Replace('\\', '/');
+        }
+
+        [UnityTest]
+        public IEnumerator ReleaseSaveCompatibility([ValueSource(nameof(ReleaseSaves))] string fixture)
+        {
+            Assert.That(fixture, Is.Not.Empty, $"No release saves found under {FixtureRoot}");
+            Directory.CreateDirectory(directory);
+            File.Copy(Path.Combine(FixtureRoot, fixture), SavePath);
+            byte[] original = File.ReadAllBytes(SavePath);
+            var source = JsonUtility.FromJson<SessionSaveData>(File.ReadAllText(SavePath));
+            Assert.That(source, Is.Not.Null);
+            Assert.That(source.version, Is.InRange(1, SessionSaveData.CurrentVersion));
+
+            double start = Time.realtimeSinceStartupAsDouble;
+            yield return Reload();
+            var upgraded = SaveAndCheckProgress(source, start);
+            if (source.version < SessionSaveData.CurrentVersion)
+            {
+                string archive = Path.Combine(directory, "Backups", $"save_v{source.version}.json");
+                CollectionAssert.AreEqual(original, File.ReadAllBytes(archive), "Pre-migration backup");
+            }
+
+            // Isolate the second load so a broken new save cannot fall back to the original .bak.
+            string secondSlot = Path.Combine(directory, "roundtrip");
+            Directory.CreateDirectory(secondSlot);
+            File.Copy(SavePath, Path.Combine(secondSlot, "save.json"));
+            SaveManager.SaveDirectoryOverride = secondSlot;
+            start = Time.realtimeSinceStartupAsDouble;
+            yield return Reload();
+            SaveAndCheckProgress(upgraded, start);
+        }
+
+        private static SessionSaveData SaveAndCheckProgress(SessionSaveData expected, double start)
+        {
+            var game = Session;
+            Assert.That(game, Is.Not.Null, "The save did not load into the main scene.");
+            Assert.That(game.Saves.WriteBlocked, Is.False);
+            Assert.That(game.PendingJourney, Is.Null);
+            game.Saves.RequestCheckpoint();
+            Assert.That(game.Saves.Flush(), Is.True);
+            string path = Path.Combine(SaveManager.SaveDirectoryOverride, "save.json");
+            var actual = JsonUtility.FromJson<SessionSaveData>(File.ReadAllText(path));
+            Assert.That(actual.version, Is.EqualTo(SessionSaveData.CurrentVersion));
+            Assert.That(actual.firstExplorationCollected, Is.EqualTo(expected.firstExplorationCollected));
+            CollectionAssert.AreEquivalent(expected.discoveredMushroomIds, actual.discoveredMushroomIds);
+            Assert.That(JsonUtility.ToJson(actual.tutorial), Is.EqualTo(JsonUtility.ToJson(expected.tutorial)));
+            foreach (var item in expected.inventory)
+            {
+                var saved = actual.inventory.SingleOrDefault(i => i.mushroomId == item.mushroomId);
+                Assert.That(saved, Is.Not.Null, item.mushroomId);
+                Assert.That(saved.mushrooms, Is.EqualTo(item.mushrooms), item.mushroomId);
+                Assert.That(saved.spawn, Is.EqualTo(item.spawn), item.mushroomId);
+            }
+
+            // Growth and cooldowns advance with unscaled frame time while the scene loads.
+            double elapsed = Time.realtimeSinceStartupAsDouble - start + 0.01;
+            Assert.That(actual.facilities.Length, Is.EqualTo(expected.facilities.Length));
+            foreach (var facility in expected.facilities)
+            {
+                var saved = actual.facilities.SingleOrDefault(f => f.instanceId == facility.instanceId);
+                Assert.That(saved, Is.Not.Null, facility.instanceId);
+                Assert.That((saved.definitionId, saved.x, saved.y, saved.flipped, saved.cropMushroomId, saved.cycle, saved.watered),
+                    Is.EqualTo((facility.definitionId, facility.x, facility.y, facility.flipped, facility.cropMushroomId,
+                        facility.cycle, facility.watered)), facility.instanceId);
+                Assert.That(saved.elapsedSeconds, Is.InRange(facility.elapsedSeconds, facility.elapsedSeconds + elapsed),
+                    facility.instanceId);
+            }
+            foreach (var area in expected.areas)
+            {
+                var saved = actual.areas.SingleOrDefault(a => a.areaId == area.areaId);
+                Assert.That(saved, Is.Not.Null, area.areaId);
+                Assert.That(saved.restorationStages, Is.EqualTo(area.restorationStages), area.areaId);
+                Assert.That(saved.remainingCooldownSeconds,
+                    Is.InRange(System.Math.Max(0, area.remainingCooldownSeconds - elapsed), area.remainingCooldownSeconds),
+                    area.areaId);
+                var visits = area.visitedMapIds ?? System.Array.Empty<string>();
+                if (expected.version < 5 && expected.journey.active && expected.journey.areaId == area.areaId
+                    && expected.journey.mapId != game.ForestAreas[area.areaId].Definition.TutorialExplorationMap?.SaveId)
+                    visits = new[] { expected.journey.mapId };
+                CollectionAssert.AreEqual(visits, saved.visitedMapIds, area.areaId);
+            }
+
+            var journey = expected.journey;
+            Assert.That(actual.journey.active, Is.EqualTo(journey.active));
+            if (journey.active)
+            {
+                Assert.That(actual.journey.areaId, Is.EqualTo(journey.areaId));
+                Assert.That(actual.journey.mapId, Is.EqualTo(journey.mapId));
+                CollectionAssert.AreEquivalent(journey.spawnedTargetIds, actual.journey.spawnedTargetIds);
+                CollectionAssert.AreEquivalent(journey.collectedTargetIds, actual.journey.collectedTargetIds);
+            }
+            return actual;
+        }
+
         [Test]
         public void ExplorationUsesTheSameYieldAndSignalsFirstDiscoveryOncePerSpecies()
         {
@@ -94,24 +199,25 @@ namespace MyFreshMushroom.Tests
                 var candidates = settings.FindProperty("collectibles");
                 var otherMushroom = UnityEditor.AssetDatabase.LoadAssetAtPath<MushroomData>(
                     "Assets/Data/Mushrooms/ShiitakeMushroom.asset");
-                var otherSprite = Object.Instantiate(map.Collectibles[0].Sprite.gameObject, map.transform)
-                    .GetComponent<SpriteRenderer>();
+                var firstMushroom = UnityEditor.AssetDatabase.LoadAssetAtPath<MushroomData>(
+                    "Assets/Data/Mushrooms/OysterMushroom.asset");
                 candidates.arraySize = 3;
+                for (int i = 0; i < 2; i++)
+                    candidates.GetArrayElementAtIndex(i).FindPropertyRelative("mushroom").objectReferenceValue = firstMushroom;
                 var otherCandidate = candidates.GetArrayElementAtIndex(2);
                 otherCandidate.FindPropertyRelative("id").stringValue = "test-shiitake";
                 otherCandidate.FindPropertyRelative("mushroom").objectReferenceValue = otherMushroom;
-                otherCandidate.FindPropertyRelative("sprite").objectReferenceValue = otherSprite;
                 otherCandidate.FindPropertyRelative("yield").intValue = 1;
                 var counts = settings.FindProperty("spawnCounts");
+                counts.arraySize = 1;
+                counts.GetArrayElementAtIndex(0).FindPropertyRelative("mushroom").objectReferenceValue = firstMushroom;
                 counts.GetArrayElementAtIndex(0).FindPropertyRelative("count").intValue = 1;
                 settings.ApplyModifiedPropertiesWithoutUndo();
                 var shadows = map.Collectibles.ToDictionary(candidate => candidate.Id, candidate =>
                 {
-                    var shadow = new GameObject("Shadow", typeof(SpriteRenderer));
-                    shadow.transform.SetParent(candidate.Sprite.transform, false);
-                    var renderer = shadow.GetComponent<SpriteRenderer>();
-                    renderer.sprite = candidate.Sprite.sprite;
-                    return renderer;
+                    return candidate.Sprite.transform.Cast<Transform>()
+                        .First(child => child.name.StartsWith("Shadow", System.StringComparison.Ordinal))
+                        .GetComponent<SpriteRenderer>();
                 });
 
                 Assert.That(map.Prepare(), Is.True);
@@ -265,6 +371,7 @@ namespace MyFreshMushroom.Tests
             yield return Reload();
 
             Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo("first-forest"));
+            Assert.That(Session.Exploration.ActiveArea.VisitedMapIds, Is.Empty);
             Assert.That(Session.Tutorial.Step, Is.EqualTo(TutorialStep.FindFirstMushroom));
             var target = Object.FindFirstObjectByType<ExplorationMap>().Targets.Single(item =>
                 item.Mushroom.Id == Session.Exploration.MushroomId);
@@ -281,7 +388,66 @@ namespace MyFreshMushroom.Tests
             Object.FindFirstObjectByType<WorldInteractionController>().SelectAreaFromPanel(area);
             manager.Enter();
             yield return new WaitUntil(() => !SceneFade.IsRunning);
-            Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo("small-forest-path"));
+            var normalIds = area.Definition.ExplorationMapPrefabs.Select(p => p.GetComponent<ExplorationMap>().SaveId);
+            Assert.That(normalIds, Does.Contain(Session.Exploration.ActiveMapId));
+            string activeId = Session.Exploration.ActiveMapId;
+            CollectionAssert.AreEqual(new[] { activeId }, area.VisitedMapIds);
+            Assert.That(Session.Saves.Flush(), Is.True);
+            yield return Reload();
+            Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo(activeId));
+            CollectionAssert.AreEqual(new[] { activeId }, Session.Exploration.ActiveArea.VisitedMapIds);
+
+            var legacy = JsonUtility.FromJson<SessionSaveData>(File.ReadAllText(SavePath));
+            legacy.version = 4;
+            foreach (var entry in legacy.areas) entry.visitedMapIds = null;
+            File.WriteAllText(SavePath, JsonUtility.ToJson(legacy));
+            byte[] original = File.ReadAllBytes(SavePath);
+            yield return Reload();
+            Assert.That(Session.Exploration.ActiveMapId, Is.EqualTo(activeId));
+            CollectionAssert.AreEqual(new[] { activeId }, Session.Exploration.ActiveArea.VisitedMapIds);
+            Assert.That(Session.Saves.Flush(), Is.True);
+            CollectionAssert.AreEqual(original, File.ReadAllBytes(Path.Combine(directory, "Backups", "save_v4.json")));
+            Assert.That(JsonUtility.FromJson<SessionSaveData>(File.ReadAllText(SavePath)).version,
+                Is.EqualTo(SessionSaveData.CurrentVersion));
+        }
+
+        [UnityTest]
+        public IEnumerator ExplorationCyclesSurviveReloadAndOnlyConsumeSuccessfulEntries()
+        {
+            GameManager.TutorialEnabledOverride = false;
+            yield return Reload();
+            string areaId = Session.Exploration.FirstArea.Id;
+            var area = Session.ForestAreas[areaId];
+            var ids = area.Definition.ExplorationMapPrefabs.Select(p => p.GetComponent<ExplorationMap>().SaveId).ToArray();
+            string previous = null;
+            for (int cycle = 0; cycle < 2; cycle++)
+            {
+                var visits = new List<string>();
+                for (int i = 0; i < ids.Length; i++)
+                {
+                    var service = Session.Exploration;
+                    Assert.That(service.TryChooseExplorationMap(area, out var map), Is.True);
+                    if (ids.Length > 1) Assert.That(map.SaveId, Is.Not.EqualTo(previous));
+                    var before = area.VisitedMapIds.ToArray();
+                    Assert.That(service.TryEnter(area, null, map.SaveId), Is.False);
+                    CollectionAssert.AreEqual(before, area.VisitedMapIds);
+                    var target = new ExplorationTarget("test-target", service.FirstMushroom, 1, "");
+                    Assert.That(service.TryEnter(area, new[] { target }, map.SaveId), Is.True);
+                    visits.Add(map.SaveId);
+                    previous = map.SaveId;
+                    service.Leave();
+                    service.Tick(area.Definition.ExplorationCooldownSeconds);
+                    if (cycle == 0 && (i == 0 || i == ids.Length - 1))
+                    {
+                        Assert.That(Session.Saves.Flush(), Is.True);
+                        yield return Reload();
+                        area = Session.ForestAreas[areaId];
+                    }
+                    CollectionAssert.AreEqual(visits, area.VisitedMapIds);
+                    Assert.That(Session.ForestAreas["stump-forest"].VisitedMapIds, Is.Empty);
+                }
+                CollectionAssert.AreEquivalent(ids, visits);
+            }
         }
 
         [UnityTest]
@@ -457,6 +623,65 @@ namespace MyFreshMushroom.Tests
             Assert.That(Session.Inventory.State.GetAmounts(id).Mushrooms, Is.Zero);
             Assert.That(Session.Inventory.State.GetAmounts(id).Spawn, Is.EqualTo(3));
             Assert.That(Session.Tutorial.IsMessageOpen, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FailedContinueReturnsToTitleWithoutSavingInitialState()
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(SavePath, "{ invalid");
+            File.WriteAllText(SavePath + ".bak", "{}");
+            yield return SceneManager.LoadSceneAsync(GameManager.TitleScene);
+            yield return null;
+            TitleButton("Continue").onClick.Invoke();
+            yield return FinishTransitionTo(GameManager.TitleScene);
+            yield return null;
+            Assert.That(GameObject.Find("Popup Backdrop"), Is.Not.Null);
+            Assert.That(File.ReadAllText(SavePath), Is.EqualTo("{ invalid"));
+            Assert.That(File.ReadAllText(SavePath + ".bak"), Is.EqualTo("{}"));
+        }
+
+        [Test]
+        public void MigrationArchivesDistinctOriginalsWithoutReplacingEarlierCopies()
+        {
+            Directory.CreateDirectory(directory);
+            string archive = Path.Combine(directory, "Backups");
+            const string first = "{\"version\":4,\"areas\":[],\"journey\":{}}";
+            foreach (var json in new[] { first, first, first + " " })
+            {
+                File.WriteAllText(SavePath, json);
+                var store = new SessionSaveStore(directory);
+                var restored = store.Load(data =>
+                {
+                    Assert.That(data.version, Is.EqualTo(SessionSaveData.CurrentVersion));
+                    Assert.That(File.Exists(Path.Combine(archive, "save_v4.json")), Is.True);
+                    return new RestoredSession(null, null, null, null, null, null);
+                });
+                Assert.That(restored, Is.Not.Null);
+                Assert.That(store.NeedsRepair, Is.True);
+                Assert.That(File.ReadAllText(SavePath), Is.EqualTo(json));
+            }
+            Assert.That(Directory.GetFiles(archive), Has.Length.EqualTo(2));
+            Assert.That(File.ReadAllText(Path.Combine(archive, "save_v4.json")), Is.EqualTo(first));
+            Assert.That(File.ReadAllText(Path.Combine(archive, "save_v4_1.json")), Is.EqualTo(first + " "));
+        }
+
+        [TestCase("{ invalid", false)]
+        [TestCase("{\"version\":999}", false)]
+        [TestCase("{\"version\":4,\"areas\":[],\"journey\":{}}", true)]
+        public void FailedLoadBlocksWritesAndPreservesBothFiles(string json, bool preventArchive)
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(SavePath, json);
+            File.WriteAllText(SavePath + ".bak", "{}");
+            if (preventArchive) File.WriteAllText(Path.Combine(directory, "Backups"), "blocked");
+            var store = new SessionSaveStore(directory);
+            Assert.That(store.Load(_ => throw new AssertionException("Unexpected restore")), Is.Null);
+            Assert.That(store.WriteBlocked, Is.True);
+            Assert.That(store.Write(new SessionSaveData()), Is.False);
+            Assert.That(store.Write(new SessionSaveData(), reset: true), Is.False);
+            Assert.That(File.ReadAllText(SavePath), Is.EqualTo(json));
+            Assert.That(File.ReadAllText(SavePath + ".bak"), Is.EqualTo("{}"));
         }
 
         [UnityTest]

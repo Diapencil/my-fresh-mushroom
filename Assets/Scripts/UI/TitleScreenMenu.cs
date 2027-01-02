@@ -30,10 +30,11 @@ namespace MyFreshMushroom
             continueGame.interactable = SaveManager.HasSaveFiles();
 
             lastSelected = newGame;
-            if (GameManager.TakeNewGameSaveFailure())
+            string failure = GameManager.TakeSaveFailureMessage();
+            if (failure != null)
             {
                 menu.SetActive(false);
-                popup.ShowText("새 게임", "초기 데이터를 저장하지 못했습니다. 다시 시도해 주세요.");
+                popup.ShowText("저장 데이터", failure);
             }
             else
                 Select(lastSelected);

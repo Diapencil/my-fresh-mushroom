@@ -19,6 +19,8 @@ namespace MyFreshMushroom
 
         internal static string SaveDirectoryOverride { get; set; }
         internal bool IsResetting { get; private set; }
+        internal bool WriteBlocked => store?.WriteBlocked == true;
+        internal void BlockWrites() => store?.BlockWrites();
 
         private static SessionSaveStore CreateStore()
         {
@@ -37,7 +39,7 @@ namespace MyFreshMushroom
 
         internal void TrackSession(GameManager game, ForestGridView forestView, bool loadedSave)
         {
-            if (store == null || store.HasNewerSave) return;
+            if (store == null || WriteBlocked) return;
             session = game;
             forest = forestView;
             session.Inventory.Changed += RequestCheckpoint;
@@ -59,7 +61,7 @@ namespace MyFreshMushroom
 
         internal void RequestCheckpoint()
         {
-            if (store == null || store.HasNewerSave || IsResetting) return;
+            if (store == null || WriteBlocked || IsResetting) return;
             dirty = checkpointRequested = true;
         }
 
@@ -82,6 +84,7 @@ namespace MyFreshMushroom
 
         internal bool Flush()
         {
+            if (WriteBlocked) return false;
             if (!dirty || IsResetting) return true;
             if (session.PendingJourney != null || session.Cultivation.IsProcessingAction) return false;
 

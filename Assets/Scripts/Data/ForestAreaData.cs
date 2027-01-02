@@ -36,13 +36,6 @@ namespace MyFreshMushroom
             }
         }
 
-        public bool TryChooseExplorationMap(out GameObject prefab)
-        {
-            prefab = HasExplorationMaps
-                ? explorationMapPrefabs[UnityEngine.Random.Range(0, explorationMapPrefabs.Length)] : null;
-            return prefab != null;
-        }
-
         internal ExplorationMap FindExplorationMap(string mapId)
         {
             if (string.IsNullOrWhiteSpace(mapId)) return null;

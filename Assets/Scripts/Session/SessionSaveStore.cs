@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -12,8 +13,10 @@ namespace MyFreshMushroom
         private readonly string temporary;
         private bool preserveBackup;
         internal bool NeedsRepair { get; private set; }
-        internal bool HasNewerSave { get; private set; }
-        internal bool HasSaveFiles => File.Exists(primary) || File.Exists(backup);
+        internal bool WriteBlocked { get; private set; }
+        internal void BlockWrites() => WriteBlocked = true;
+        internal bool HasSaveFiles => File.Exists(primary) || File.Exists(backup)
+            || Directory.Exists(primary) || Directory.Exists(backup);
 
         internal SessionSaveStore(string directory)
         {
@@ -24,32 +27,61 @@ namespace MyFreshMushroom
 
         internal RestoredSession Load(Func<SessionSaveData, RestoredSession> restore)
         {
-            var result = Read(primary, restore);
-            if (result != null || HasNewerSave) return result;
+            bool found = HasSaveFiles;
+            var result = Read(primary, restore, ref found);
+            if (result != null || WriteBlocked) return result;
             preserveBackup = true;
-            result = Read(backup, restore);
+            result = Read(backup, restore, ref found);
+            if (result == null && found) WriteBlocked = true;
             NeedsRepair = result != null;
             if (NeedsRepair) Debug.LogWarning("Recovered the game from the backup save.");
             return result;
         }
 
-        private RestoredSession Read(string path, Func<SessionSaveData, RestoredSession> restore)
+        private RestoredSession Read(string path, Func<SessionSaveData, RestoredSession> restore, ref bool found)
         {
+            byte[] original;
             try
             {
-                var data = JsonUtility.FromJson<SessionSaveData>(File.ReadAllText(path));
-                if (data != null && data.version > SessionSaveData.CurrentVersion)
-                {
-                    HasNewerSave = true;
-                    Debug.LogWarning($"Save version {data.version} is newer than this game supports: {path}");
-                    return null;
-                }
-                var result = data == null ? null : restore(data);
-                if (result == null) Debug.LogWarning($"Invalid save data: {path}");
-                return result;
+                original = File.ReadAllBytes(path);
+                found = true;
             }
             catch (FileNotFoundException) { return null; }
             catch (DirectoryNotFoundException) { return null; }
+            catch (Exception error) when (IsFileError(error))
+            {
+                WriteBlocked = true;
+                Debug.LogWarning($"Could not access save {path}: {error.Message}");
+                return null;
+            }
+
+            try
+            {
+                using var reader = new StreamReader(new MemoryStream(original), Encoding.UTF8, true);
+                var data = JsonUtility.FromJson<SessionSaveData>(reader.ReadToEnd());
+                if (data != null && data.version > SessionSaveData.CurrentVersion)
+                {
+                    WriteBlocked = true;
+                    Debug.LogWarning($"Save version {data.version} is newer than this game supports: {path}");
+                    return null;
+                }
+                bool upgrading = data != null && data.version > 0 && data.version < SessionSaveData.CurrentVersion;
+                if (upgrading)
+                {
+                    // Never fall back to an older snapshot if archiving the source failed.
+                    try { ArchiveOriginal(data.version, original); }
+                    catch (Exception error) when (IsFileError(error) || error is ArgumentException)
+                    {
+                        WriteBlocked = true;
+                        Debug.LogWarning($"Could not archive save {path}: {error.Message}");
+                        return null;
+                    }
+                }
+                var result = SessionSaveMigration.TryUpgrade(data) ? restore(data) : null;
+                if (result != null && upgrading) NeedsRepair = true;
+                if (result == null) Debug.LogWarning($"Invalid save data: {path}");
+                return result;
+            }
             catch (Exception error) when (IsFileError(error) || error is ArgumentException)
             {
                 Debug.LogWarning($"Could not read save {path}: {error.Message}");
@@ -57,9 +89,33 @@ namespace MyFreshMushroom
             }
         }
 
+        private void ArchiveOriginal(int version, byte[] original)
+        {
+            string directory = Path.Combine(Path.GetDirectoryName(primary), "Backups");
+            Directory.CreateDirectory(directory);
+            string stem = Path.Combine(directory, $"save_v{version}");
+            string path = stem + ".json";
+            for (int suffix = 1; File.Exists(path); suffix++)
+            {
+                if (File.ReadAllBytes(path).SequenceEqual(original)) return;
+                path = $"{stem}_{suffix}.json";
+            }
+            string staging = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                using (var stream = new FileStream(staging, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                {
+                    stream.Write(original, 0, original.Length);
+                    stream.Flush(true);
+                }
+                File.Move(staging, path);
+            }
+            finally { TryDelete(staging); }
+        }
+
         internal bool Write(SessionSaveData data, bool reset = false)
         {
-            if (HasNewerSave && !reset) return false;
+            if (WriteBlocked) return false;
             string resetBackup = temporary + ".backup";
             string previousBackup = temporary + ".previous";
             bool backupReplaced = false;
@@ -85,7 +141,6 @@ namespace MyFreshMushroom
                 committed = true;
                 preserveBackup = false;
                 NeedsRepair = false;
-                HasNewerSave = false;
                 return true;
             }
             catch (Exception error) when (IsFileError(error) || error is ArgumentException)

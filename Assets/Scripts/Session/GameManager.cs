@@ -30,7 +30,7 @@ namespace MyFreshMushroom
         [SerializeField] private FacilityData[] buildableFacilities = System.Array.Empty<FacilityData>();
         private bool atTitle;
         private static bool startNewGame;
-        private static bool newGameSaveFailed;
+        private static string saveFailureMessage;
 
         internal static bool? TutorialEnabledOverride { get; set; }
         private bool IsTutorialEnabled => TutorialEnabledOverride ?? enableTutorial;
@@ -64,7 +64,7 @@ namespace MyFreshMushroom
 
         private void Start()
         {
-            if (atTitle && newGameSaveFailed) SceneManager.LoadScene(TitleScene);
+            if (atTitle && saveFailureMessage != null) SceneManager.LoadScene(TitleScene);
         }
 
         private void Update()
@@ -179,9 +179,14 @@ namespace MyFreshMushroom
             Inventory = inventory;
             bool startedNewGame = startNewGame;
             startNewGame = false;
-            if (startedNewGame && !Saves.WriteStartingSnapshot(CaptureStartingSnapshot))
+            if (Saves.WriteBlocked)
             {
-                newGameSaveFailed = true;
+                saveFailureMessage = "저장 데이터를 안전하게 불러올 수 없어 기존 파일을 유지했습니다.\n게임 버전과 저장 공간을 확인한 뒤 다시 시도해 주세요.";
+                atTitle = true;
+            }
+            else if (startedNewGame && !Saves.WriteStartingSnapshot(CaptureStartingSnapshot))
+            {
+                saveFailureMessage = "초기 데이터를 저장하지 못했습니다. 다시 시도해 주세요.";
                 atTitle = true;
             }
             else
@@ -206,15 +211,16 @@ namespace MyFreshMushroom
 
         internal void FinishJourneyRestore(bool resumed)
         {
-            var journey = PendingJourney;
+            if (PendingJourney == null) return;
+            if (!resumed)
+            {
+                Saves.BlockWrites();
+                atTitle = true;
+                saveFailureMessage = "진행 중인 탐험을 복원하지 못했습니다. 기존 저장 파일은 유지했습니다.";
+                SceneManager.LoadScene(TitleScene);
+                return;
+            }
             PendingJourney = null;
-            if (journey == null || resumed) return;
-            var area = ForestAreas[journey.areaId];
-            if (area.Definition == Exploration.FirstArea && !Progress.FirstExplorationCollected)
-                Tutorial?.RecoverInterruptedFirstExploration();
-            else
-                area.RemainingCooldownSeconds = area.Definition.ExplorationCooldownSeconds;
-            Saves.RequestCheckpoint();
         }
 
         internal bool TryReturnToTitle()
@@ -231,11 +237,11 @@ namespace MyFreshMushroom
             SceneFade.Load(MainScene);
         }
 
-        internal static bool TakeNewGameSaveFailure()
+        internal static string TakeSaveFailureMessage()
         {
-            bool failed = newGameSaveFailed;
-            newGameSaveFailed = false;
-            return failed;
+            string message = saveFailureMessage;
+            saveFailureMessage = null;
+            return message;
         }
 
         internal bool TryRestart()

@@ -48,8 +48,12 @@ namespace MyFreshMushroom.Tests
             Canvas.ForceUpdateCanvases();
             AssertInventoryIcon(oyster.Find("Mushroom Icon").GetComponent<Image>(), session.StartingMushroom.Icon);
             AssertInventoryIcon(oyster.Find("Spawn Icon").GetComponent<Image>(), session.StartingMushroom.SpawnIcon);
-            Assert.That(spawn.preferredHeight, Is.GreaterThan(0));
-            Assert.That(spawn.preferredHeight, Is.LessThanOrEqualTo(spawn.rectTransform.rect.height));
+            // TMP preferredHeight uses the maximum font size before auto-sizing.
+            spawn.ForceMeshUpdate();
+            Assert.That(spawn.textInfo.characterInfo[0].isVisible, Is.True);
+            Assert.That(spawn.textBounds.size.y, Is.GreaterThan(0));
+            Assert.That(spawn.textBounds.min.y, Is.GreaterThanOrEqualTo(spawn.rectTransform.rect.yMin - 0.01f));
+            Assert.That(spawn.textBounds.max.y, Is.LessThanOrEqualTo(spawn.rectTransform.rect.yMax + 0.01f));
 
             session.Initialize();
             session.gameObject.SetActive(false);

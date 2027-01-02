@@ -53,5 +53,5 @@ MonoBehaviour:
   discovery: {fileID: 8300000, guid: bbea0e253a509fa48a9896f9d5469031, type: 3}
   restore: {fileID: 8300000, guid: dd40b70404e5b584ab5cabc4ca445409, type: 3}
   restoreGain: 3
-  mainForestMusic: {fileID: 8300000, guid: 1234224113f42f74b805f8a08d6cf2b1, type: 3}
+  mainForestMusic: {fileID: 8300000, guid: 9cade545b7cbec34aac5188e9b3baed8, type: 3}
   musicFadeInSeconds: 0.1

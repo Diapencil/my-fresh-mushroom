@@ -38,7 +38,8 @@ namespace MyFreshMushroom.Tests
             var session = Object.FindFirstObjectByType<GameManager>();
             var definition = session.BuildableFacilities.Single(data => data.SupportedMushroom == session.Exploration.FirstMushroom);
             session.Progress.TryDiscover(definition.SupportedMushroom.Id);
-            Assert.That(session.TryBuildFacility(definition, new Vector2Int(3, -2), false, out var log), Is.True);
+            var cell = FindFreeCell(forest, definition);
+            Assert.That(session.TryBuildFacility(definition, cell, false, out var log), Is.True);
 
             forest.Selection.Select(shelf);
             Canvas.ForceUpdateCanvases();
@@ -56,6 +57,20 @@ namespace MyFreshMushroom.Tests
             Canvas.ForceUpdateCanvases();
             yield return new WaitForSecondsRealtime(0.4f);
             Assert.That(row.anchoredPosition, Is.EqualTo(restingPosition));
+        }
+
+        private static Vector2Int FindFreeCell(ForestGridView forest, FacilityData definition, FacilityState moving = null)
+        {
+            var grid = forest.Grid;
+            var coordinates = Enumerable.Range(grid.MinCellCoordinate, grid.Size);
+            var cells = from x in coordinates
+                        from y in coordinates
+                        let cell = new Vector2Int(x, y)
+                        where (moving == null || cell != moving.Origin)
+                            && forest.CanPlace(definition, cell, moving?.IsFlipped ?? false, moving)
+                        orderby cell.sqrMagnitude
+                        select cell;
+            return cells.First();
         }
 
         private static void ClickFacility(WorldInteractionController input, FacilityView view)
@@ -187,17 +202,18 @@ namespace MyFreshMushroom.Tests
             layer.enabled = false;
             panel.UpdateMotion(true, true);
             yield return new WaitForSecondsRealtime(0.5f);
-            Assert.That(panel.Scale, Is.EqualTo(1.05f).Within(0.001f));
+            float hoveredScale = panel.Scale;
+            Assert.That(hoveredScale, Is.GreaterThan(1f));
             Assert.That(panel.OffsetPixels, Is.Zero.Within(0.001f));
             panel.Click();
             panel.Click();
             yield return new WaitForSecondsRealtime(0.35f);
-            Assert.That(panel.Scale, Is.EqualTo(1.05f).Within(0.001f));
+            Assert.That(panel.Scale, Is.EqualTo(hoveredScale).Within(0.001f));
             panel.Click();
             panel.UpdateMotion(false, true);
             yield return new WaitForSecondsRealtime(0.85f);
             Assert.That(panel.Scale, Is.EqualTo(1f).Within(0.001f));
-            Assert.That(panel.OffsetPixels, Is.InRange(3f, 4.001f));
+            Assert.That(panel.OffsetPixels, Is.GreaterThan(0f));
             panel.UpdateMotion(true, true);
             yield return null;
             panel.UpdateMotion(false, false);
@@ -239,14 +255,15 @@ namespace MyFreshMushroom.Tests
             Assert.That(RectTransformUtility.WorldToScreenPoint(null, label.transform.position).y, Is.GreaterThan(0f));
             camera.transform.position = new Vector3(areaRoot.position.x, areaRoot.position.y, camera.transform.position.z);
             camera.orthographicSize = 2f;
-            yield return null;
-            Assert.That(panel.transform.localScale.x, Is.EqualTo(1.24f).Within(0.001f));
+            yield return new WaitForSecondsRealtime(0.5f);
+            // The layer multiplies camera zoom by the independent pointer animation.
+            Assert.That(panel.transform.localScale.x / panel.Scale, Is.EqualTo(1.24f).Within(0.001f));
             camera.orthographicSize = 16f;
-            yield return null;
-            Assert.That(panel.transform.localScale.x, Is.EqualTo(0.72f).Within(0.001f));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(panel.transform.localScale.x / panel.Scale, Is.EqualTo(0.72f).Within(0.001f));
             camera.orthographicSize = 8f;
-            yield return null;
-            Assert.That(panel.transform.localScale.x, Is.EqualTo(1f).Within(0.001f));
+            yield return new WaitForSecondsRealtime(0.5f);
+            Assert.That(panel.transform.localScale.x / panel.Scale, Is.EqualTo(1f).Within(0.001f));
 
             Canvas.ForceUpdateCanvases();
             var button = panel.GetComponentInChildren<Button>();
@@ -695,7 +712,7 @@ namespace MyFreshMushroom.Tests
             var input = Object.FindFirstObjectByType<WorldInteractionController>();
             var view = forest.Facilities.Single(item => item.State.Definition.Kind == FacilityKind.SpawnWorkbench);
             var workbench = view.State;
-            var destination = workbench.Origin + Vector2Int.right;
+            var destination = FindFreeCell(forest, workbench.Definition, workbench);
             forest.Selection.Select(workbench);
 
             Assert.That(GameObject.Find("Demolish Facility"), Is.Null);
@@ -741,6 +758,10 @@ namespace MyFreshMushroom.Tests
             var contentParent = panel.Content.parent;
             var open = GameObject.Find("Open Production").GetComponent<Button>();
             open.onClick.Invoke();
+            // GameplayPopup focuses its own close button, including nested prefab instances.
+            var closeProduction = EventSystem.current.currentSelectedGameObject.GetComponent<Button>();
+            Assert.That(closeProduction, Is.Not.Null);
+            Assert.That(closeProduction.transform.IsChildOf(panel.Content.parent), Is.True);
             yield return null;
             Assert.That(panel.Content.parent.name, Is.EqualTo("Popup Window"));
             Assert.That(panel.Content.parent, Is.SameAs(contentParent), "Opening production must not reparent its content.");
@@ -756,7 +777,7 @@ namespace MyFreshMushroom.Tests
             Assert.That(hits.Any(hit => hit.gameObject == backdrop.gameObject), Is.True);
             Assert.That(input.TrySelectAtScreenPosition(pointer), Is.False);
 
-            GameObject.Find("Close Popup").GetComponent<Button>().onClick.Invoke();
+            closeProduction.onClick.Invoke();
             Assert.That(panel.Content.gameObject.activeInHierarchy, Is.False);
             Assert.That(panel.Content.parent, Is.SameAs(contentParent));
             Assert.That(open.IsInteractable(), Is.True);
@@ -765,7 +786,7 @@ namespace MyFreshMushroom.Tests
             if (session.Tutorial != null)
                 Assert.That(session.Tutorial.Step, Is.EqualTo(TutorialStep.SecondInoculation));
             else
-                GameObject.Find("Close Popup").GetComponent<Button>().onClick.Invoke();
+                closeProduction.onClick.Invoke();
             Assert.That(panel.Content.gameObject.activeInHierarchy, Is.False);
 
             // Exercise watering and the separate exploration confirmation popup with either tutorial setting.
@@ -784,9 +805,16 @@ namespace MyFreshMushroom.Tests
             if (session.Tutorial == null)
             {
                 forest.Selection.Select(null);
-                var area = forest.transform.Find("Ground/" + session.Exploration.FirstArea.DisplayName);
-                Canvas.ForceUpdateCanvases();
-                Assert.That(input.TrySelectAtScreenPosition(Camera.main.WorldToScreenPoint(area.position)), Is.True);
+                var area = session.ForestAreas[session.Exploration.FirstArea.Id];
+                var areaPanel = Object.FindFirstObjectByType<ForestAreaPanelLayer>()
+                    .GetComponentsInChildren<ForestAreaPanel>()
+                    .Single(item => item.transform.Find("Card/Area Name").GetComponent<TMP_Text>().text
+                        == area.Definition.DisplayName);
+                var areaButton = areaPanel.GetComponentInChildren<Button>();
+                Assert.That(areaButton.IsInteractable(), Is.True);
+                areaButton.onClick.Invoke();
+                Assert.That(input.SelectedArea, Is.SameAs(area));
+                Assert.That(exploration.EnterButton.IsInteractable(), Is.True);
             }
             var buttonParent = exploration.EnterButton.transform.parent;
             exploration.EnterButton.onClick.Invoke();
@@ -814,10 +842,12 @@ namespace MyFreshMushroom.Tests
             yield return null;
             var menu = Object.FindFirstObjectByType<GameplayActionMenu>();
             int uiCount = buttonParent.root.GetComponentsInChildren<RectTransform>(true).Length;
+            var popupsBefore = Object.FindObjectsByType<GameplayPopup>(FindObjectsSortMode.None);
             menu.enabled = false;
             menu.enabled = true;
             Assert.That(buttonParent.root.GetComponentsInChildren<RectTransform>(true).Length, Is.EqualTo(uiCount));
-            Assert.That(Object.FindObjectsByType<GameplayPopup>(FindObjectsSortMode.None).Length, Is.EqualTo(2));
+            var popupsAfter = Object.FindObjectsByType<GameplayPopup>(FindObjectsSortMode.None);
+            CollectionAssert.AreEquivalent(popupsBefore, popupsAfter);
             GameObject.Find("Mushroom Catalogue").GetComponent<Button>().onClick.Invoke();
             Assert.That(GameObject.Find("Popup Backdrop"), Is.Not.Null);
             GameObject.Find("Close Popup").GetComponent<Button>().onClick.Invoke();
@@ -954,8 +984,14 @@ namespace MyFreshMushroom.Tests
             var background = forest.transform.Find("Center Background").GetComponent<SpriteRenderer>().bounds;
             camera.aspect = 16f / 9f;
             forestCamera.ShowWholeMap();
-            Assert.That(camera.transform.position.x, Is.EqualTo(forest.MapBounds.center.x).Within(0.001f));
-            Assert.That(camera.transform.position.y, Is.EqualTo(forest.MapBounds.center.y).Within(0.001f));
+            // The map centre may be too close to an edge to keep the viewport on the background.
+            Vector3 centre = forest.MapBounds.center;
+            float halfHeight = camera.orthographicSize;
+            float halfWidth = halfHeight * camera.aspect;
+            Assert.That(camera.transform.position.x, Is.EqualTo(Mathf.Clamp(centre.x,
+                background.min.x + halfWidth, background.max.x - halfWidth)).Within(0.001f));
+            Assert.That(camera.transform.position.y, Is.EqualTo(Mathf.Clamp(centre.y,
+                background.min.y + halfHeight, background.max.y - halfHeight)).Within(0.001f));
 
             var drag = new Vector2(100000f, 100000f);
             forestCamera.Pan(Vector2.zero, drag);

@@ -5,10 +5,42 @@ using UnityEngine;
 
 namespace MyFreshMushroom
 {
+    internal static class SessionSaveMigration
+    {
+        internal static bool TryUpgrade(SessionSaveData data)
+        {
+            if (data == null || data.version < 1 || data.version > SessionSaveData.CurrentVersion) return false;
+            while (data.version < SessionSaveData.CurrentVersion)
+            {
+                switch (data.version)
+                {
+                    // The v0.1.0 reader already accepted versions 1–4 with the same defaults.
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                        if (data.areas == null || data.journey == null) return false;
+                        foreach (var area in data.areas)
+                        {
+                            if (area == null) return false;
+                            // RestoreMapVisits filters tutorial and removed maps against current definitions.
+                            area.visitedMapIds = data.journey.active && data.journey.areaId == area.areaId
+                                ? new[] { data.journey.mapId } : Array.Empty<string>();
+                        }
+                        data.version = 5;
+                        break;
+                    default:
+                        return false;
+                }
+            }
+            return true;
+        }
+    }
+
     [Serializable]
     internal sealed class SessionSaveData
     {
-        internal const int CurrentVersion = 4;
+        internal const int CurrentVersion = 5;
         public int version;
         public string savedAtUtc;
         public InventorySaveEntry[] inventory;
@@ -54,7 +86,8 @@ namespace MyFreshMushroom
                 {
                     areaId = area.Definition.Id,
                     restorationStages = area.CompletedRestorationStages,
-                    remainingCooldownSeconds = area.RemainingCooldownSeconds
+                    remainingCooldownSeconds = area.RemainingCooldownSeconds,
+                    visitedMapIds = area.VisitedMapIds.ToArray()
                 }).ToArray(),
                 tutorial = tutorial,
                 journey = exploration?.ActiveArea != null && !string.IsNullOrWhiteSpace(exploration.ActiveMapId)
@@ -77,7 +110,7 @@ namespace MyFreshMushroom
             string tutorialShelfId, bool tutorialEnabled, out RestoredSession restored)
         {
             restored = null;
-            if (version < 1 || version > CurrentVersion || !DateTimeOffset.TryParse(savedAtUtc, out _)
+            if (version != CurrentVersion || !DateTimeOffset.TryParse(savedAtUtc, out _)
                 || inventory == null || discoveredMushroomIds == null || facilities == null || areas == null
                 || tutorial == null || journey == null || !Enum.IsDefined(typeof(TutorialStep), tutorial.step)
                 || tutorial.expectedCycle < 0 || tutorial.expectedYield < 0) return false;
@@ -144,6 +177,7 @@ namespace MyFreshMushroom
                     if (area.Definition.RestorationStages[stage] == null) return false;
                 area.CompletedRestorationStages = entry.restorationStages;
                 area.RemainingCooldownSeconds = entry.remainingCooldownSeconds;
+                area.RestoreMapVisits(entry.visitedMapIds);
             }
             if (journey.active)
             {
@@ -203,6 +237,7 @@ namespace MyFreshMushroom
         public string areaId;
         public int restorationStages;
         public double remainingCooldownSeconds;
+        public string[] visitedMapIds;
     }
 
     [Serializable]

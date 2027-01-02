@@ -60,6 +60,23 @@ namespace MyFreshMushroom
         private ExplorationMap GetTutorialMap(ForestAreaState area) => area != null && IsTutorialExplorationPending
             && area.Definition == session.Exploration.FirstArea ? area.Definition.TutorialExplorationMap : null;
 
+#if UNITY_EDITOR
+        private const string ResetCooldownsMenu = "Tools/My Fresh Mushroom/Reset Exploration Cooldowns";
+
+        [UnityEditor.MenuItem(ResetCooldownsMenu, true)]
+        private static bool CanResetCooldowns()
+        {
+            return Application.isPlaying && FindFirstObjectByType<ExplorationManager>()?.exploration != null;
+        }
+
+        [UnityEditor.MenuItem(ResetCooldownsMenu)]
+        private static void ResetCooldowns()
+        {
+            if (!Application.isPlaying) return;
+            FindFirstObjectByType<ExplorationManager>()?.exploration?.ResetCooldownsForEditor();
+        }
+#endif
+
         private void OnEnable()
         {
             if (session == null || forest == null || worldInput == null
@@ -96,8 +113,7 @@ namespace MyFreshMushroom
             var area = EntryArea;
             if (!exploration.CanEnter(area)) return;
             var mapPrefab = GetTutorialMap(area);
-            if (mapPrefab == null && (!area.Definition.TryChooseExplorationMap(out var prefab)
-                || !prefab.TryGetComponent(out mapPrefab)))
+            if (mapPrefab == null && !exploration.TryChooseExplorationMap(area, out mapPrefab))
             {
                 Debug.LogError($"No usable exploration map prefab for {area.Definition.Id}.", this);
                 return;

@@ -421,7 +421,9 @@ namespace MyFreshMushroom
             var groundEffect = pendingGround;
             pendingGround = null;
             if (groundEffect != null) groundEffect.FinishImmediately();
-            if (isActiveAndEnabled) ApplyAppearance(area);
+            // OnDisable also runs during scene teardown, after HUD objects may have been destroyed.
+            if (!isActiveAndEnabled) return;
+            ApplyAppearance(area);
             RestorationPresentationChanged?.Invoke();
         }
 
